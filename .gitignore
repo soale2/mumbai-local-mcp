@@ -1,8 +1,3 @@
-# HVE tracking — commit durable artifacts, ignore only regenerable parts.
-.claude-hve-tracking/**/subagents/
-.claude-hve-tracking/sandbox/
-.claude-hve-tracking/reviews/pr/**/diff.patch
-
 # Credentials & secrets
 .env
 .env.*
@@ -10,3 +5,30 @@
 *.key
 *.p12
 *.pfx
+
+# Python build and tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+pipeline/out/
+
+# AI assistant and agent tool folders
+.claude/
+.claude-hve-tracking/
+.superpowers/
+.gemini/
+.cursor/
+.codex/
+.continue/
+.windsurf/
+.roo/
+.cline/
+.kiro/
+.amazonq/
+.aider*
+.serena/
+.junie/
