@@ -32,3 +32,24 @@ pipeline/out/
 .aider*
 .serena/
 .junie/
+
+# Node (README image rendering)
+node_modules/
+
+# More Python tooling
+*.egg-info/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# SQLite side files (the snapshot itself is committed on purpose)
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
