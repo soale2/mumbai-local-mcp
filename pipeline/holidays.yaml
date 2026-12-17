@@ -1,7 +1,7 @@
 # Public holidays that follow the Sunday timetable.
 # USER MUST VERIFY this list against the official Maharashtra government holiday list.
 # Fixed dates are certain. Dates that follow the lunar calendar are estimates.
-# Eid, Muharram and other holidays that depend on the moon sighting are not listed.
+# This list does not include Eid, Muharram and other holidays that depend on the moon.
 - {date: 2026-12-25, name: Christmas}
 - {date: 2027-01-26, name: Republic Day}
 - {date: 2027-02-19, name: Shivaji Maharaj Jayanti}

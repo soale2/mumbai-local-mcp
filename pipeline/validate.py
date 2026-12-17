@@ -7,6 +7,8 @@ Usage:
 import argparse
 import sqlite3
 import sys
+from datetime import date
+from itertools import groupby, pairwise
 from pathlib import Path
 
 REQUIRED_META_KEYS = (
@@ -16,6 +18,7 @@ REQUIRED_META_KEYS = (
     "source_pdfs",
     "schema_version",
 )
+DATE_META_KEYS = ("timetable_effective", "timetable_valid_until", "built_at")
 DIRECTIONS = ("UP", "DN")
 TRAIN_COUNT_TOLERANCE = 0.25
 
@@ -27,7 +30,10 @@ def validate(db: Path, expected_trains: int | None = None) -> list[str]:
         db: The SQLite file to check.
         expected_trains: The train count from the importer. Skip the count check if None.
     """
-    connection = sqlite3.connect(db)
+    if not db.is_file():
+        raise FileNotFoundError(f"database file not found: {db}")
+    # Read-only mode never creates a file.
+    connection = sqlite3.connect(f"{db.resolve().as_uri()}?mode=ro", uri=True)
     try:
         problems = [
             *_check_branch_directions(connection),
@@ -61,21 +67,22 @@ def _check_branch_directions(db: sqlite3.Connection) -> list[str]:
 
 
 def _check_time_order(db: sqlite3.Connection) -> list[str]:
-    problems = []
-    previous: dict[int, int] = {}
     rows = db.execute(
-        "SELECT t.number, s.train_id, s.seq, s.arr_min, s.dep_min FROM stop_times s"
+        "SELECT t.number, s.seq, s.arr_min, s.dep_min FROM stop_times s"
         " JOIN trains t ON t.id = s.train_id ORDER BY s.train_id, s.seq"
     )
-    reported: set[int] = set()
-    for number, train_id, seq, arr, dep in rows:
-        for minute in (arr, dep):
-            if minute is None:
-                continue
-            if train_id not in reported and minute < previous.get(train_id, minute):
+    problems = []
+    for number, stops in groupby(rows, key=lambda row: row[0]):
+        times = [
+            (seq, minute)
+            for _, seq, arr, dep in stops
+            for minute in (arr, dep)
+            if minute is not None
+        ]
+        for (_, earlier), (seq, later) in pairwise(times):
+            if later < earlier:
                 problems.append(f"train {number}: decreasing time at stop {seq}")
-                reported.add(train_id)
-            previous[train_id] = minute
+                break
     return problems
 
 
@@ -98,14 +105,33 @@ def _check_stop_counts(db: sqlite3.Connection) -> list[str]:
 
 
 def _check_meta(db: sqlite3.Connection) -> list[str]:
-    present = {key for (key,) in db.execute("SELECT key FROM meta")}
-    return [f"meta key missing: {key}" for key in REQUIRED_META_KEYS if key not in present]
+    meta = dict(db.execute("SELECT key, value FROM meta"))
+    problems = [f"meta key missing: {key}" for key in REQUIRED_META_KEYS if key not in meta]
+    for key in DATE_META_KEYS:
+        value = meta.get(key)
+        # An empty valid-until date means the timetable has no end date.
+        if value is None or (value == "" and key == "timetable_valid_until"):
+            continue
+        if not _is_iso_date(value):
+            problems.append(f"meta {key} is not a YYYY-MM-DD date: {value!r}")
+    return problems
+
+
+def _is_iso_date(text: str) -> bool:
+    try:
+        date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
 
 
 def _check_train_count(db: sqlite3.Connection, expected: int) -> list[str]:
     count = db.execute("SELECT COUNT(*) FROM trains").fetchone()[0]
     if abs(count - expected) > expected * TRAIN_COUNT_TOLERANCE:
-        return [f"train count {count} is not within 25% of the expected {expected}"]
+        return [
+            f"train count {count} is not within {TRAIN_COUNT_TOLERANCE:.0%}"
+            f" of the expected {expected}"
+        ]
     return []
 
 
@@ -115,7 +141,10 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("db", type=Path)
     parser.add_argument("--expected-trains", type=int, help="train count from the importer")
     args = parser.parse_args(argv)
-    problems = validate(args.db, args.expected_trains)
+    try:
+        problems = validate(args.db, args.expected_trains)
+    except FileNotFoundError as exc:
+        sys.exit(str(exc))
     for problem in problems:
         print(problem)
     if problems:

@@ -1,49 +1,25 @@
 import sqlite3
 from dataclasses import replace
-from pathlib import Path
 
 import pytest
+from conftest import FIXTURE_JSON, build_fixture_db
 
-from pipeline.build_db import build_db
-from pipeline.model import Stop, load_railview_json
+from pipeline.model import load_railview_json
 from pipeline.validate import main, validate
 
-PIPELINE = Path(__file__).parents[2] / "pipeline"
-FIXTURE = Path(__file__).parents[1] / "fixtures" / "mini_timetable.json"
-META = {
-    "timetable_effective": "2026-06-29",
-    "timetable_valid_until": "",
-    "built_at": "2026-12-17",
-    "source_pdfs": "mini_timetable.json",
-    "schema_version": "1",
-}
 
+def trains_in_both_directions():
+    """Return the fixture trains and an UP copy of each DN train.
 
-def add_karjat_train(trains):
-    """Add a DN train that ends on the Karjat branch, because the fixture has none."""
-    base = next(t for t in trains if t.number == "90002")
-    last = base.stops[-1].dep
-    stops = [*base.stops, Stop("Ulhasnagar", last + 4, last + 4)]
-    return [*trains, replace(base, number="90100", stops=stops)]
-
-
-def both_directions(trains):
-    """Add an UP copy of each DN train, because the fixture has one UP train only."""
+    The fixture has no UP train on the Kasara branch.
+    """
+    trains = load_railview_json(FIXTURE_JSON)
     return [*trains, *(replace(t, direction="UP") for t in trains if t.direction == "DN")]
 
 
 @pytest.fixture
 def db_path(tmp_path):
-    out = tmp_path / "snapshot.sqlite"
-    build_db(
-        both_directions(add_karjat_train(load_railview_json(FIXTURE))),
-        out,
-        lines_yaml=PIPELINE / "lines.yaml",
-        aliases_yaml=PIPELINE / "aliases.yaml",
-        holidays_yaml=PIPELINE / "holidays.yaml",
-        meta=META,
-    )
-    return out
+    return build_fixture_db(tmp_path / "snapshot.sqlite", trains_in_both_directions())
 
 
 def change(path, *statements):
@@ -94,9 +70,35 @@ def test_validate_flags_missing_meta_key(db_path):
     assert any("built_at" in problem for problem in validate(db_path))
 
 
-def test_validate_checks_expected_train_count(db_path):
-    assert validate(db_path, expected_trains=13) == []
+def test_validate_accepts_train_count_near_expected(db_path):
+    assert validate(db_path, expected_trains=len(trains_in_both_directions())) == []
+
+
+def test_validate_flags_train_count_far_from_expected(db_path):
     assert any("train count" in problem for problem in validate(db_path, expected_trains=100))
+
+
+@pytest.mark.parametrize("key", ["timetable_effective", "built_at", "timetable_valid_until"])
+def test_validate_flags_meta_date_that_is_not_a_date(db_path, key):
+    change(db_path, f"UPDATE meta SET value = '2027-13-01' WHERE key = '{key}'")
+    assert any(key in problem for problem in validate(db_path))
+
+
+def test_validate_accepts_empty_valid_until(db_path):
+    change(db_path, "UPDATE meta SET value = '' WHERE key = 'timetable_valid_until'")
+    assert validate(db_path) == []
+
+
+def test_validate_does_not_create_a_missing_file(tmp_path):
+    missing = tmp_path / "missing.sqlite"
+    with pytest.raises(FileNotFoundError):
+        validate(missing)
+    assert not missing.exists()
+
+
+def test_main_prints_no_problems_for_a_good_file(db_path, capsys):
+    main([str(db_path)])
+    assert "no problems found" in capsys.readouterr().out
 
 
 def test_main_exits_1_on_problems(db_path):

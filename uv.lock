@@ -499,8 +499,8 @@ pipeline = [
 [package.metadata]
 requires-dist = [
     { name = "mcp", specifier = "==2.3.0" },
-    { name = "pyyaml" },
-    { name = "rapidfuzz" },
+    { name = "pyyaml", specifier = ">=6.0.5" },
+    { name = "rapidfuzz", specifier = ">=4.0.0" },
     { name = "tzdata" },
 ]
 

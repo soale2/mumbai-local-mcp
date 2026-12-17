@@ -34,3 +34,7 @@ def test_open_db_without_path_or_snapshot_raises(monkeypatch):
         pytest.skip("The package snapshot exists.")
     with pytest.raises(FileNotFoundError, match=db.DB_ENV_VAR):
         db.open_db()
+
+
+def test_station_name_returns_the_name_of_the_station(conn):
+    assert db.station_name(conn, "csmt") == "CSMT"

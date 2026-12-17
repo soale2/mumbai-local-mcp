@@ -1,4 +1,4 @@
-"""Time and day helpers for the Mumbai timetable."""
+"""Convert and compare times and days for the Mumbai timetable."""
 
 import re
 from datetime import date, datetime
@@ -9,7 +9,7 @@ IST = ZoneInfo("Asia/Kolkata")
 
 DayKind = Literal["weekday", "saturday", "sunday_or_holiday"]
 
-_MINUTES_PER_DAY = 1440
+MINUTES_PER_DAY = 1440
 _SATURDAY = 5
 _SUNDAY = 6
 _USER_TIME = re.compile(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)?", re.IGNORECASE)
@@ -39,7 +39,7 @@ def parse_user_time(s: str) -> int:
     if match is None:
         raise error
     hour, minute, meridiem = int(match[1]), int(match[2] or 0), match[3]
-    # A bare hour such as "6" is unclear: it can mean 06:00 or 18:00.
+    # A bare hour such as "6" is not clear: it can mean 06:00 or 18:00.
     if minute > 59 or (match[2] is None and meridiem is None):
         raise error
     if meridiem is None:
@@ -63,7 +63,7 @@ def hhmm_to_min(s: str) -> int:
 
 def fmt_min(m: int) -> str:
     """Return the "HH:MM" text for a minute count. Wrap past midnight."""
-    hour, minute = divmod(m % _MINUTES_PER_DAY, 60)
+    hour, minute = divmod(m % MINUTES_PER_DAY, 60)
     return f"{hour:02d}:{minute:02d}"
 
 
@@ -74,6 +74,11 @@ def day_kind(d: date, holidays: set[date]) -> DayKind:
     if d.weekday() == _SATURDAY:
         return "saturday"
     return "weekday"
+
+
+def is_weekend(d: date) -> bool:
+    """Return true when a date is a Saturday or a Sunday. A holiday does not count."""
+    return d.weekday() >= _SATURDAY
 
 
 def runs_on(days: str, kind: DayKind) -> bool:

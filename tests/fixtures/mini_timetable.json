@@ -593,6 +593,109 @@
      1520
     ]
    ]
+  },
+  {
+   "number": "90007",
+   "code": "KJ 1",
+   "railway": "CR",
+   "line": "main",
+   "direction": "DN",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "CSMT",
+     660,
+     660
+    ],
+    [
+     "Dadar",
+     680,
+     680
+    ],
+    [
+     "Ambernath",
+     740,
+     740
+    ],
+    [
+     "Karjat",
+     790,
+     790
+    ]
+   ]
+  },
+  {
+   "number": "90008",
+   "code": "KJ 2",
+   "railway": "CR",
+   "line": "main",
+   "direction": "UP",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "Karjat",
+     720,
+     720
+    ],
+    [
+     "Ambernath",
+     770,
+     770
+    ],
+    [
+     "Dadar",
+     830,
+     830
+    ],
+    [
+     "CSMT",
+     850,
+     850
+    ]
+   ]
+  },
+  {
+   "number": "90009",
+   "code": "AC 1",
+   "railway": "CR",
+   "line": "main",
+   "direction": "DN",
+   "direction_changes_at": null,
+   "ac": true,
+   "non_ac_at_weekends": true,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "CSMT",
+     690,
+     690
+    ],
+    [
+     "Dadar",
+     705,
+     705
+    ],
+    [
+     "Thane",
+     735,
+     735
+    ]
+   ]
   }
  ],
  "corrections": [],

@@ -8,6 +8,7 @@ from mumbai_local_mcp.timeutil import (
     day_kind,
     fmt_min,
     hhmm_to_min,
+    is_weekend,
     now_ist,
     parse_user_time,
     runs_on,
@@ -104,3 +105,11 @@ def test_runs_on_weekdays(kind, expected):
 )
 def test_runs_on_sunday_only(kind, expected):
     assert runs_on("sunday_only", kind) is expected
+
+
+@pytest.mark.parametrize(
+    ("day", "expected"),
+    [(date(2026, 12, 18), False), (date(2026, 12, 19), True), (date(2026, 12, 20), True)],
+)
+def test_is_weekend(day, expected):
+    assert is_weekend(day) is expected

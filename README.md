@@ -15,7 +15,7 @@ You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or newer.
 **1. Install**
 
 ```bash
-git clone <this-repo-url> mumbai-local-mcp
+git clone https://github.com/soale2/mumbai-local-mcp.git
 cd mumbai-local-mcp
 uv sync
 ```

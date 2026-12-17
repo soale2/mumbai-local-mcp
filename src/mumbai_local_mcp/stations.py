@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from rapidfuzz import fuzz, process
 
+from mumbai_local_mcp.db import station_name
 from mumbai_local_mcp.names import normalize
 
 _MIN_SCORE = 0.70
@@ -74,7 +75,7 @@ def resolve(conn: sqlite3.Connection, query: str) -> StationMatch:
 
 
 def _similarity(query: str, choice: str, **_: object) -> float:
-    """Return how alike two names are, from 0.0 to 1.0. This is the one place that rescales."""
+    # This is the one place that rescales the rapidfuzz score from 0-100 to 0.0-1.0.
     return fuzz.WRatio(query, choice) / 100
 
 
@@ -93,12 +94,14 @@ def _rank_stations(conn: sqlite3.Connection, key: str, min_score: float) -> list
 
 def _suggestions(conn: sqlite3.Connection, query: str) -> list[StationMatch]:
     key = normalize(query)
+    if not key:
+        return []
     ranked = _rank_stations(conn, key, 0)
     return [_match(conn, station_id, score) for station_id, score in ranked[:_SUGGESTION_COUNT]]
 
 
 def _match(conn: sqlite3.Connection, station_id: str, score: float) -> StationMatch:
-    name = conn.execute("SELECT name FROM stations WHERE id = ?", (station_id,)).fetchone()["name"]
+    name = station_name(conn, station_id)
     rows = conn.execute(
         "SELECT DISTINCT line_id, branch FROM line_stations WHERE station_id = ?"
         " ORDER BY line_id, branch",

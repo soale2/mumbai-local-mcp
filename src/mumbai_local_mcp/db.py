@@ -33,6 +33,11 @@ def meta(conn: sqlite3.Connection) -> dict[str, str]:
     return {row["key"]: row["value"] for row in conn.execute("SELECT key, value FROM meta")}
 
 
+def station_name(conn: sqlite3.Connection, station_id: str) -> str:
+    """Return the name of a station."""
+    return conn.execute("SELECT name FROM stations WHERE id = ?", (station_id,)).fetchone()["name"]
+
+
 def _default_path() -> Path:
     from_env = os.environ.get(DB_ENV_VAR)
     if from_env:

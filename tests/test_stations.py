@@ -32,8 +32,8 @@ def test_find_exact_alias_returns_one_result_with_full_score(conn):
 
 def test_find_returns_lines_and_branches_of_station(conn):
     match = find(conn, "Kalyan")[0]
-    assert match.lines
-    assert match.branches
+    assert match.lines == ["central"]
+    assert match.branches == ["main"]
 
 
 def test_find_respects_limit(conn):
@@ -50,3 +50,15 @@ def test_find_station_not_found(conn):
     with pytest.raises(StationNotFound) as error:
         resolve(conn, "Andheri")
     assert error.value.query == "Andheri"
+
+
+def test_find_station_not_found_suggests_close_stations(conn):
+    with pytest.raises(StationNotFound) as error:
+        resolve(conn, "Andheri")
+    assert 0 < len(error.value.suggestions) <= 3
+
+
+def test_find_station_not_found_without_letters_suggests_nothing(conn):
+    with pytest.raises(StationNotFound) as error:
+        resolve(conn, "--")
+    assert error.value.suggestions == []

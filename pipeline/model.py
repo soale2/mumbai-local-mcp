@@ -3,6 +3,7 @@
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from mumbai_local_mcp.timeutil import hhmm_to_min
 
@@ -21,7 +22,7 @@ class Stop:
 
 @dataclass
 class TrainRecord:
-    """One train with its timetable data and its stops in calling order."""
+    """One train with its timetable data and its stops in the order of the stations."""
 
     number: str
     code: str | None
@@ -46,11 +47,14 @@ def load_railview_json(path: Path) -> list[TrainRecord]:
     return [_train_from_json(item) for item in document["trains"]]
 
 
-def _train_from_json(item: dict) -> TrainRecord:
+def _train_from_json(item: dict[str, Any]) -> TrainRecord:
+    railway = item["railway"]
+    if railway not in _LINE_BY_RAILWAY:
+        raise ValueError(f"train {item['number']}: unknown railway {railway!r}")
     return TrainRecord(
         number=item["number"],
         code=item.get("code"),
-        line=_LINE_BY_RAILWAY[item["railway"]],
+        line=_LINE_BY_RAILWAY[railway],
         direction=item["direction"],
         direction_changes_at=item.get("direction_changes_at"),
         ac=item["ac"],

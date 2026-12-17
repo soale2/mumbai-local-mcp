@@ -1,10 +1,10 @@
-"""Parse the Central Railway main line timetable PDFs into rail-view JSON.
+"""Parse the timetable PDFs for the Central main line into rail-view JSON.
 
 Usage:
     python -m pipeline.import_cr --pdf PATH [--pdf PATH] --effective YYYY-MM-DD --out FILE
 
-The vendored rail-view parser does the work. This module gives it the PDF paths.
-It does not edit the vendored code.
+The copied rail-view parser does the work. This module gives it the PDF paths.
+This module does not edit the copied code.
 """
 
 import argparse
@@ -17,9 +17,9 @@ from pipeline.vendor import railview_import as railview
 
 
 def main_line_sources(pdfs: list[Path], effective: str) -> tuple[railview.Source, ...]:
-    """Return one rail-view source for each Central main line PDF.
+    """Return one rail-view source for each PDF of the Central main line.
 
-    The direction is None, so the parser gets the direction of each page from its station order.
+    The direction is None, so the parser finds the direction of each page from its station order.
     """
     return tuple(
         railview.Source(
@@ -35,14 +35,14 @@ def main_line_sources(pdfs: list[Path], effective: str) -> tuple[railview.Source
 
 
 def point_parser_at(pdf_dir: Path, sources: tuple[railview.Source, ...]) -> None:
-    """Replace the hardcoded rail-view PDF folder and source list."""
-    # The vendored import_source and to_json read these module globals.
+    """Replace the fixed rail-view PDF folder and source list."""
+    # The copied import_source and to_json read these module globals.
     railview.PDF_DIR = pdf_dir
     railview.SOURCES = sources
 
 
 def parse_main_line(pdfs: list[Path], effective: str) -> dict[str, Any]:
-    """Parse the PDFs and return the rail-view timetable document."""
+    """Return the rail-view timetable document for the PDFs."""
     pdf_dirs = {pdf.resolve().parent for pdf in pdfs}
     if len(pdf_dirs) != 1:
         raise railview.TimetableImportError("put all the PDFs in one folder")
@@ -67,7 +67,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Run the import and write the JSON file."""
+    """Run the import. Write the result to the JSON file."""
     args = parse_args(argv)
     try:
         document = parse_main_line(args.pdf, args.effective)

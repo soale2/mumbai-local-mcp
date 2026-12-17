@@ -8,8 +8,8 @@ license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "mcp==2.3.0",
-    "rapidfuzz",
-    "pyyaml",
+    "rapidfuzz>=4.0.0",
+    "pyyaml>=6.0.5",
     "tzdata",
 ]
 

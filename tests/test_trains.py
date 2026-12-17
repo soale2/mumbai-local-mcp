@@ -1,7 +1,9 @@
+import sqlite3
 from datetime import datetime
 
 import pytest
 
+from mumbai_local_mcp.db import open_db
 from mumbai_local_mcp.timeutil import IST
 from mumbai_local_mcp.trains import next_trains
 
@@ -25,7 +27,8 @@ def test_next_trains_returns_trains_in_departure_order_after_the_time(conn):
 
 def test_next_trains_fast_filter_returns_only_fast_trains(conn):
     options, _ = next_trains(conn, "csmt", "kalyan", when=at(2026, 12, 21, 4), type="fast")
-    assert [(o.number, o.kind) for o in options[:2]] == [("90002", "fast"), ("90006", "fast")]
+    assert options
+    assert all(o.kind == "fast" for o in options)
 
 
 def test_next_trains_slow_filter_excludes_fast_trains(conn):
@@ -110,3 +113,14 @@ def test_next_trains_without_warnings_for_current_data(conn):
 def test_stale_warning_when_data_is_older_than_30_days(conn):
     _, warnings = next_trains(conn, "csmt", "kalyan", when=at(2027, 1, 24, 18))
     assert any("may have changed" in w for w in warnings)
+
+
+def test_valid_until_warning_when_timetable_has_expired(fixture_db_path, tmp_path):
+    expired_path = tmp_path / "expired.sqlite"
+    expired_path.write_bytes(fixture_db_path.read_bytes())
+    with sqlite3.connect(expired_path) as writable:
+        writable.execute("UPDATE meta SET value = '2026-12-31' WHERE key = 'timetable_valid_until'")
+    conn = open_db(expired_path)
+    _, warnings = next_trains(conn, "csmt", "kalyan", when=at(2027, 1, 2, 18))
+    conn.close()
+    assert warnings == ["The timetable is valid until 2026-12-31. Train times may have changed."]

@@ -51,7 +51,8 @@ def next_trains(
     Args:
         from_station: The station where the trip starts.
         to_station: The station where the trip ends.
-        after_time: The earliest departure, e.g. "18:05" or "6:05 pm". The default is now in India.
+        after_time: The earliest departure, for example "18:05" or "6:05 pm".
+            The default is now in India.
         date: The date of the trip as YYYY-MM-DD. The default is today in India.
         type: "fast" for fast trains, "slow" for trains that stop at all stations, or "any".
         ac: "yes" for AC trains only, "no" for non-AC trains only, or "any".
