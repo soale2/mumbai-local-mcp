@@ -1,0 +1,600 @@
+{
+ "generated_at": "2026-12-17T00:00:00+00:00",
+ "sources": [],
+ "notes": [],
+ "trains": [
+  {
+   "number": "90001",
+   "code": "K 1",
+   "railway": "CR",
+   "line": "main",
+   "direction": "DN",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "CSMT",
+     300,
+     300
+    ],
+    [
+     "Masjid",
+     303,
+     303
+    ],
+    [
+     "Sandhurst Road",
+     306,
+     306
+    ],
+    [
+     "Byculla",
+     309,
+     309
+    ],
+    [
+     "Chinchpokli",
+     312,
+     312
+    ],
+    [
+     "Currey Road",
+     315,
+     315
+    ],
+    [
+     "Parel",
+     318,
+     318
+    ],
+    [
+     "Dadar",
+     321,
+     321
+    ],
+    [
+     "Matunga",
+     324,
+     324
+    ],
+    [
+     "Sion",
+     327,
+     327
+    ],
+    [
+     "Kurla",
+     330,
+     330
+    ],
+    [
+     "Vidyavihar",
+     333,
+     333
+    ],
+    [
+     "Ghatkopar",
+     336,
+     336
+    ],
+    [
+     "Vikhroli",
+     339,
+     339
+    ],
+    [
+     "Kanjurmarg",
+     342,
+     342
+    ],
+    [
+     "Bhandup",
+     345,
+     345
+    ],
+    [
+     "Nahur",
+     348,
+     348
+    ],
+    [
+     "Mulund",
+     351,
+     351
+    ],
+    [
+     "Thane",
+     354,
+     354
+    ],
+    [
+     "Kalwa",
+     357,
+     357
+    ],
+    [
+     "Mumbra",
+     360,
+     360
+    ],
+    [
+     "Diva",
+     363,
+     363
+    ],
+    [
+     "Kopar",
+     366,
+     366
+    ],
+    [
+     "Dombivli",
+     369,
+     369
+    ],
+    [
+     "Thakurli",
+     372,
+     372
+    ],
+    [
+     "Kalyan",
+     375,
+     375
+    ]
+   ]
+  },
+  {
+   "number": "90002",
+   "code": "F 1",
+   "railway": "CR",
+   "line": "main",
+   "direction": "DN",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "CSMT",
+     310,
+     310
+    ],
+    [
+     "Byculla",
+     320,
+     320
+    ],
+    [
+     "Dadar",
+     330,
+     330
+    ],
+    [
+     "Ghatkopar",
+     340,
+     340
+    ],
+    [
+     "Thane",
+     350,
+     350
+    ],
+    [
+     "Dombivli",
+     360,
+     360
+    ],
+    [
+     "Kalyan",
+     370,
+     370
+    ]
+   ]
+  },
+  {
+   "number": "90003",
+   "code": "K 2",
+   "railway": "CR",
+   "line": "main",
+   "direction": "UP",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "Kalyan",
+     360,
+     360
+    ],
+    [
+     "Thakurli",
+     363,
+     363
+    ],
+    [
+     "Dombivli",
+     366,
+     366
+    ],
+    [
+     "Kopar",
+     369,
+     369
+    ],
+    [
+     "Diva",
+     372,
+     372
+    ],
+    [
+     "Mumbra",
+     375,
+     375
+    ],
+    [
+     "Kalwa",
+     378,
+     378
+    ],
+    [
+     "Thane",
+     381,
+     381
+    ],
+    [
+     "Mulund",
+     384,
+     384
+    ],
+    [
+     "Nahur",
+     387,
+     387
+    ],
+    [
+     "Bhandup",
+     390,
+     390
+    ],
+    [
+     "Kanjurmarg",
+     393,
+     393
+    ],
+    [
+     "Vikhroli",
+     396,
+     396
+    ],
+    [
+     "Ghatkopar",
+     399,
+     399
+    ],
+    [
+     "Vidyavihar",
+     402,
+     402
+    ],
+    [
+     "Kurla",
+     405,
+     405
+    ],
+    [
+     "Sion",
+     408,
+     408
+    ],
+    [
+     "Matunga",
+     411,
+     411
+    ],
+    [
+     "Dadar",
+     414,
+     414
+    ],
+    [
+     "Parel",
+     417,
+     417
+    ],
+    [
+     "Currey Road",
+     420,
+     420
+    ],
+    [
+     "Chinchpokli",
+     423,
+     423
+    ],
+    [
+     "Byculla",
+     426,
+     426
+    ],
+    [
+     "Sandhurst Road",
+     429,
+     429
+    ],
+    [
+     "Masjid",
+     432,
+     432
+    ],
+    [
+     "VT",
+     435,
+     435
+    ]
+   ]
+  },
+  {
+   "number": "90004",
+   "code": "T 1",
+   "railway": "CR",
+   "line": "main",
+   "direction": "DN",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "CSMT",
+     400,
+     400
+    ],
+    [
+     "Masjid",
+     403,
+     403
+    ],
+    [
+     "Sandhurst Road",
+     406,
+     406
+    ],
+    [
+     "Byculla",
+     409,
+     409
+    ],
+    [
+     "Chinchpokli",
+     412,
+     412
+    ],
+    [
+     "Currey Road",
+     415,
+     415
+    ],
+    [
+     "Parel",
+     418,
+     418
+    ],
+    [
+     "Dadar",
+     421,
+     421
+    ],
+    [
+     "Matunga",
+     424,
+     424
+    ],
+    [
+     "Sion",
+     427,
+     427
+    ],
+    [
+     "Kurla",
+     430,
+     430
+    ],
+    [
+     "Vidyavihar",
+     433,
+     433
+    ],
+    [
+     "Ghatkopar",
+     436,
+     436
+    ],
+    [
+     "Vikhroli",
+     439,
+     439
+    ],
+    [
+     "Kanjurmarg",
+     442,
+     442
+    ],
+    [
+     "Bhandup",
+     445,
+     445
+    ],
+    [
+     "Nahur",
+     448,
+     448
+    ],
+    [
+     "Mulund",
+     451,
+     451
+    ],
+    [
+     "Thane",
+     454,
+     454
+    ],
+    [
+     "Kalwa",
+     457,
+     457
+    ],
+    [
+     "Mumbra",
+     460,
+     460
+    ],
+    [
+     "Diva",
+     463,
+     463
+    ],
+    [
+     "Kopar",
+     466,
+     466
+    ],
+    [
+     "Dombivli",
+     469,
+     469
+    ],
+    [
+     "Thakurli",
+     472,
+     472
+    ],
+    [
+     "Kalyan",
+     475,
+     475
+    ],
+    [
+     "Shahad",
+     478,
+     478
+    ],
+    [
+     "Ambivli",
+     481,
+     481
+    ],
+    [
+     "Titwala",
+     484,
+     484
+    ]
+   ]
+  },
+  {
+   "number": "90005",
+   "code": "S 1",
+   "railway": "CR",
+   "line": "main",
+   "direction": "DN",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "sunday_only",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "CSMT",
+     420,
+     420
+    ],
+    [
+     "Byculla",
+     430,
+     430
+    ],
+    [
+     "Dadar",
+     440,
+     440
+    ],
+    [
+     "Ghatkopar",
+     450,
+     450
+    ],
+    [
+     "Thane",
+     460,
+     460
+    ],
+    [
+     "Dombivli",
+     470,
+     470
+    ],
+    [
+     "Kalyan",
+     480,
+     480
+    ]
+   ]
+  },
+  {
+   "number": "90006",
+   "code": "N 1",
+   "railway": "CR",
+   "line": "main",
+   "direction": "DN",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "CSMT",
+     1430,
+     1430
+    ],
+    [
+     "Dadar",
+     1445,
+     1445
+    ],
+    [
+     "Thane",
+     1475,
+     1475
+    ],
+    [
+     "Kalyan",
+     1520,
+     1520
+    ]
+   ]
+  }
+ ],
+ "corrections": [],
+ "outside_stations": []
+}

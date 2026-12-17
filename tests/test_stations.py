@@ -1,0 +1,52 @@
+import pytest
+
+from mumbai_local_mcp.stations import (
+    AmbiguousStation,
+    StationNotFound,
+    find,
+    resolve,
+)
+
+
+@pytest.mark.parametrize(
+    ("query", "station_id"),
+    [
+        ("VT", "csmt"),
+        ("cst", "csmt"),
+        (" CSMT ", "csmt"),
+        ("Victoria Terminus", "csmt"),
+        ("Thana", "thane"),
+        ("dombivali", "dombivli"),
+        ("Kalyan Jn", "kalyan"),
+        ("Ghatkoper", "ghatkopar"),
+    ],
+)
+def test_find_station_variants(conn, query, station_id):
+    assert resolve(conn, query).id == station_id
+
+
+def test_find_exact_alias_returns_one_result_with_full_score(conn):
+    matches = find(conn, "VT")
+    assert [(m.id, m.score) for m in matches] == [("csmt", 1.0)]
+
+
+def test_find_returns_lines_and_branches_of_station(conn):
+    match = find(conn, "Kalyan")[0]
+    assert match.lines
+    assert match.branches
+
+
+def test_find_respects_limit(conn):
+    assert len(find(conn, "road", limit=2)) == 2
+
+
+def test_find_station_ambiguous(conn):
+    with pytest.raises(AmbiguousStation) as error:
+        resolve(conn, "road")
+    assert len(error.value.candidates) >= 2
+
+
+def test_find_station_not_found(conn):
+    with pytest.raises(StationNotFound) as error:
+        resolve(conn, "Andheri")
+    assert error.value.query == "Andheri"

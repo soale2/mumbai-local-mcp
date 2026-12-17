@@ -1,0 +1,62 @@
+"""Define the train records and read them from the rail-view JSON file."""
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+from mumbai_local_mcp.timeutil import hhmm_to_min
+
+# The importer names the railway. The database names the line.
+_LINE_BY_RAILWAY = {"CR": "central"}
+
+
+@dataclass
+class Stop:
+    """One call of a train at a station. Times are minutes after midnight."""
+
+    station: str
+    arr: int | None
+    dep: int | None
+
+
+@dataclass
+class TrainRecord:
+    """One train with its timetable data and its stops in calling order."""
+
+    number: str
+    code: str | None
+    line: str
+    direction: str
+    direction_changes_at: str | None
+    ac: bool
+    non_ac_at_weekends: bool
+    cars: int
+    days: str
+    ladies_special: bool
+    stops: list[Stop]
+
+
+def _minutes(value: int | str | None) -> int | None:
+    return hhmm_to_min(value) if isinstance(value, str) else value
+
+
+def load_railview_json(path: Path) -> list[TrainRecord]:
+    """Read the trains from a rail-view JSON file."""
+    document = json.loads(path.read_text(encoding="utf-8"))
+    return [_train_from_json(item) for item in document["trains"]]
+
+
+def _train_from_json(item: dict) -> TrainRecord:
+    return TrainRecord(
+        number=item["number"],
+        code=item.get("code"),
+        line=_LINE_BY_RAILWAY[item["railway"]],
+        direction=item["direction"],
+        direction_changes_at=item.get("direction_changes_at"),
+        ac=item["ac"],
+        non_ac_at_weekends=item["non_ac_at_weekends"],
+        cars=item["cars"],
+        days=item["days"],
+        ladies_special=item["ladies_special"],
+        stops=[Stop(name, _minutes(arr), _minutes(dep)) for name, arr, dep in item["stops"]],
+    )

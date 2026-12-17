@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- STYLES -->
+<style>
+  .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; align-items: start; }
+  .tools .chip { margin-bottom: 12px; }
+  .flow-frame { margin-top: 60px; }
+  .flow { display: flex; align-items: center; gap: 14px; }
+  .flow .sticky { flex: 1; }
+  .flow .arrow { font-size: 34px; color: #4b5563; flex: none; }
+  .soon-note { position: absolute; right: 150px; top: -50px; font-size: 27px; transform: rotate(-2deg); }
+  .soon-note .arrow { font-family: "Inter", sans-serif; font-weight: 400; }
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <div class="frame frame-blue">
+    <span class="frame-tab">Tools</span>
+    <div class="tools">
+      <div class="sticky yellow tilt-left">
+        <span class="tag">Central line</span><br>
+        <span class="chip">next_trains</span>
+        <p>The next direct trains from one station to another, after a time you pick.</p>
+      </div>
+      <div class="sticky green">
+        <span class="tag">Central line</span><br>
+        <span class="chip">find_station</span>
+        <p>Matches a station name, even old ones like VT or CST.</p>
+      </div>
+      <div class="sticky purple tilt-right">
+        <span class="tag">Soon</span><br>
+        <span class="chip">route</span>
+        <p>Plans a trip with a change of train, like Thane to Bandra via Dadar.</p>
+      </div>
+      <div class="sticky red">
+        <span class="tag">Soon</span><br>
+        <span class="chip">line_info</span>
+        <p>Lists the stations on a line in order, with interchanges marked.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame frame-green flow-frame">
+    <span class="frame-tab">How it works</span>
+    <p class="hand soon-note"><span class="arrow">↑</span> two more on the way</p>
+    <div class="flow">
+      <div class="sticky blue tilt-left">
+        <h3>AI assistant</h3>
+        <p>Claude Desktop or another MCP client asks a question.</p>
+      </div>
+      <span class="arrow">→</span>
+      <div class="sticky yellow">
+        <h3>MCP server</h3>
+        <p>mumbai-local-mcp runs on your computer and picks the trains.</p>
+      </div>
+      <span class="arrow">→</span>
+      <div class="sticky orange tilt-right">
+        <h3>Timetable data (SQLite)</h3>
+        <p>Built from the official Central Railway timetable PDFs.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

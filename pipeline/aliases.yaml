@@ -1,0 +1,13 @@
+# Other spellings of a station name. Key = station id. Matching ignores case, spaces and punctuation.
+# Spellings that differ only by spaces or case (Vidya Vihar, Kalyan Jn) need no entry.
+# Kalva and Ambarnath are the spellings the timetable importer writes.
+csmt: [VT, CST, CSTM, Victoria Terminus, Bombay VT, Chhatrapati Shivaji Maharaj Terminus, Mumbai CST, Mumbai CSMT]
+thane: [Thana]
+kalwa: [Kalva]
+dombivli: [Dombivali]
+currey_road: [Curry Road]
+sandhurst_road: [Sandhurst Rd]
+bhivpuri_road: [Bhivpuri]
+ambernath: [Ambarnath]
+diva: [Diwa]
+umbermali: [Umbermalli]

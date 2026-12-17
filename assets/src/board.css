@@ -1,0 +1,132 @@
+/* FigJam board style shared by every README image. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { background: transparent; }
+
+body {
+  font-family: "Inter", sans-serif;
+  color: #1f2937;
+  -webkit-font-smoothing: antialiased;
+  padding: 8px;
+}
+
+.board {
+  position: relative;
+  width: 1200px;
+  border-radius: 22px;
+  border: 1.5px solid #e3e3dc;
+  background-color: #F5F5F2;
+  background-image: radial-gradient(#cfcfc8 1.3px, transparent 1.4px);
+  background-size: 20px 20px;
+  padding: 44px 48px;
+}
+
+h1, h2, h3 {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  color: #1f2937;
+}
+
+.kicker {
+  display: inline-block;
+  background: #1f2937;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 8px 18px;
+  border-radius: 999px;
+}
+
+.title {
+  font-size: 100px;
+  line-height: 1.02;
+  margin-top: 22px;
+}
+
+.highlight {
+  background: #FDE68A;
+  border-radius: 22px;
+  padding: 0 18px;
+}
+
+.lead {
+  font-size: 23px;
+  line-height: 1.45;
+  color: #4b5563;
+}
+
+.hand {
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  color: #7c3aed;
+  line-height: 1.1;
+}
+
+/* Sticky notes */
+.sticky {
+  border-radius: 6px;
+  padding: 20px 22px;
+  box-shadow: 0 2px 0 rgba(0,0,0,.06), 0 10px 22px rgba(0,0,0,.08);
+}
+.sticky h3 { font-size: 25px; line-height: 1.15; margin-bottom: 8px; }
+.sticky p { font-size: 17px; line-height: 1.45; color: #1f2937; }
+.tilt-left { transform: rotate(-1.6deg); }
+.tilt-right { transform: rotate(1.4deg); }
+
+.yellow { background: #FEF3C7; }
+.green { background: #D1FAE5; }
+.blue { background: #DBEAFE; }
+.purple { background: #EDE9FE; }
+.red { background: #FEE2E2; }
+.orange { background: #FFEDD5; }
+
+.tag {
+  display: inline-block;
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  background: rgba(0,0,0,.78);
+  color: #fff;
+  padding: 4px 9px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+/* Frames group sticky notes */
+.frame {
+  position: relative;
+  border: 2.5px solid var(--frame);
+  border-radius: 14px;
+  background: rgba(255,255,255,.55);
+  padding: 34px 24px 24px;
+}
+.frame-tab {
+  position: absolute;
+  top: -15px;
+  left: 18px;
+  background: var(--frame);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14.5px;
+  padding: 5px 12px;
+  border-radius: 8px;
+}
+.frame-blue { --frame: #2563EB; }
+.frame-green { --frame: #059669; }
+.frame-orange { --frame: #D97706; }
+.frame-purple { --frame: #7C3AED; }
+.frame-red { --frame: #DC2626; }
+
+/* Tool chips */
+.chip {
+  display: inline-block;
+  background: #fff;
+  border: 1.5px solid #d6d6cf;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 15.5px;
+  padding: 6px 14px;
+  color: #1f2937;
+}

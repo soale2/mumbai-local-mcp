@@ -1,0 +1,61 @@
+# Central Railway line data. Station order is the order of travel on each branch.
+# The Kasara and Karjat branches continue from Kalyan, which belongs to the main branch.
+lines:
+  - id: central
+    name: Central Line
+    interchanges: [CSMT, Dadar, Kurla, Thane, Kalyan]
+    branches:
+      main:
+        - CSMT
+        - Masjid
+        - Sandhurst Road
+        - Byculla
+        - Chinchpokli
+        - Currey Road
+        - Parel
+        - Dadar
+        - Matunga
+        - Sion
+        - Kurla
+        - Vidyavihar
+        - Ghatkopar
+        - Vikhroli
+        - Kanjurmarg
+        - Bhandup
+        - Nahur
+        - Mulund
+        - Thane
+        - Kalwa
+        - Mumbra
+        - Diva
+        - Kopar
+        - Dombivli
+        - Thakurli
+        - Kalyan
+      kasara:
+        - Shahad
+        - Ambivli
+        - Titwala
+        - Khadavli
+        - Vasind
+        - Asangaon
+        - Atgaon
+        - Thansit
+        - Khardi
+        - Umbermali
+        - Kasara
+      karjat:
+        - Vithalwadi
+        - Ulhasnagar
+        - Ambernath
+        - Badlapur
+        - Vangani
+        - Shelu
+        - Neral
+        - Bhivpuri Road
+        - Karjat
+        - Palasdhari
+        - Kelavli
+        - Dolavli
+        - Lowjee
+        - Khopoli

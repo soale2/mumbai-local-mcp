@@ -1,0 +1,14 @@
+{
+  "name": "mumbai-local-mcp-readme-images",
+  "private": true,
+  "description": "Render the README images (FigJam style boards) with Playwright.",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bricolage-grotesque": "^5.0.0",
+    "@fontsource/caveat": "^5.0.0",
+    "@fontsource/inter": "^5.0.0",
+    "playwright": "^1.40.0"
+  }
+}

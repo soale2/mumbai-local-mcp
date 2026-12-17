@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- STYLES -->
+<style>
+  .row { display: flex; align-items: center; gap: 40px; margin-top: 34px; }
+  .qa { width: 640px; flex: none; }
+  .qa .q { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
+           letter-spacing: -0.03em; font-size: 25px; line-height: 1.2; margin-bottom: 14px; }
+  .qa .a { font-size: 18px; line-height: 1.5; }
+  .qa .who { font-weight: 700; }
+  .note { font-size: 34px; transform: rotate(-4deg); }
+  .note .arrow { font-family: "Inter", sans-serif; font-weight: 400; }
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <span class="kicker">MCP server · Mumbai</span>
+  <h1 class="title">Mumbai Local,<br>for your <span class="highlight">AI</span></h1>
+  <p class="lead" style="margin-top: 22px;">An MCP server that lets AI assistants answer questions about Mumbai local trains.</p>
+
+  <div class="row">
+    <div class="sticky yellow tilt-left qa">
+      <span class="tag">Try asking</span>
+      <p class="q">"Next fast train from Thane to CSMT after 6 pm?"</p>
+      <p class="a"><span class="who">Your AI:</span> Here are the next 3 fast trains from Thane after 18:00. Times come from the official timetable.</p>
+    </div>
+    <p class="hand note"><span class="arrow">←</span> VT, CST or CSMT?<br>all of them work!</p>
+  </div>
+</div>
+</body>
+</html>
