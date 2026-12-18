@@ -2,6 +2,7 @@ import pytest
 
 from mumbai_local_mcp.stations import (
     AmbiguousStation,
+    LineBranch,
     StationNotFound,
     find,
     resolve,
@@ -30,10 +31,8 @@ def test_find_exact_alias_returns_one_result_with_full_score(conn):
     assert [(m.id, m.score) for m in matches] == [("csmt", 1.0)]
 
 
-def test_find_returns_lines_and_branches_of_station(conn):
-    match = find(conn, "Kalyan")[0]
-    assert match.lines == ["central"]
-    assert match.branches == ["main"]
+def test_find_returns_line_and_branch_of_station(conn):
+    assert find(conn, "Kalyan")[0].lines == [LineBranch("Central", "main")]
 
 
 def test_find_respects_limit(conn):
@@ -46,15 +45,22 @@ def test_find_station_ambiguous(conn):
     assert len(error.value.candidates) >= 2
 
 
+def test_find_station_lists_all_lines(conn):
+    assert resolve(conn, "Vashi").lines == [
+        LineBranch("Harbour", "main"),
+        LineBranch("Trans-Harbour", "main"),
+    ]
+
+
 def test_find_station_not_found(conn):
     with pytest.raises(StationNotFound) as error:
-        resolve(conn, "Andheri")
-    assert error.value.query == "Andheri"
+        resolve(conn, "Hogwarts")
+    assert error.value.query == "Hogwarts"
 
 
 def test_find_station_not_found_suggests_close_stations(conn):
     with pytest.raises(StationNotFound) as error:
-        resolve(conn, "Andheri")
+        resolve(conn, "Hogwarts")
     assert 0 < len(error.value.suggestions) <= 3
 
 

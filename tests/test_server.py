@@ -1,4 +1,6 @@
 import asyncio
+import sqlite3
+from contextlib import closing
 
 import pytest
 
@@ -13,9 +15,9 @@ def fixture_db(monkeypatch, fixture_db_path):
     monkeypatch.setenv(DB_ENV_VAR, str(fixture_db_path))
 
 
-def test_server_lists_both_tools():
+def test_server_lists_all_tools():
     tools = asyncio.run(server.mcp.list_tools())
-    assert {tool.name for tool in tools} == {"find_station", "next_trains"}
+    assert {tool.name for tool in tools} == {"find_station", "next_trains", "route", "line_info"}
 
 
 @pytest.mark.parametrize(
@@ -23,9 +25,11 @@ def test_server_lists_both_tools():
     [
         lambda: server.find_station("Thane"),
         lambda: server.next_trains("CSMT", "Kalyan", "18:00", "2026-12-21"),
+        lambda: server.route("Churchgate", "Thane"),
+        lambda: server.line_info("Harbour"),
         lambda: server.next_trains("CSMT", "CSMT"),
     ],
-    ids=["find_station", "next_trains", "error"],
+    ids=["find_station", "next_trains", "route", "line_info", "error"],
 )
 def test_envelope_fields(call):
     response = call()
@@ -41,6 +45,14 @@ def test_find_station_returns_matches():
     assert [match["name"] for match in response["matches"]] == ["Thane"]
 
 
+def test_find_station_names_the_line_of_each_branch():
+    match = server.find_station("Vashi")["matches"][0]
+    assert match["lines"] == [
+        {"line": "Harbour", "branch": "main"},
+        {"line": "Trans-Harbour", "branch": "main"},
+    ]
+
+
 def test_same_station_is_an_error_message():
     response = server.next_trains("CSMT", "CSMT")
     assert response["error"] == "From and to are the same station."
@@ -48,15 +60,15 @@ def test_same_station_is_an_error_message():
 
 
 def test_unknown_station_is_an_error_message_with_suggestions():
-    response = server.next_trains("Andheri", "CSMT")
-    assert "Andheri" in response["error"]
+    response = server.next_trains("Hogwarts", "CSMT")
+    assert "Hogwarts" in response["error"]
     assert response["suggestions"]
     assert all(isinstance(name, str) for name in response["suggestions"])
 
 
 def test_unreadable_time_is_the_parse_message():
     response = server.next_trains("Thane", "CSMT", after_time="soon")
-    assert response["error"] == "Couldn't read time 'soon'. Use e.g. 18:05 or 6:05 pm."
+    assert response["error"] == "Couldn't read time 'soon'. Use a time such as 6:05 pm."
 
 
 def test_unreadable_date_is_an_error_message():
@@ -70,7 +82,7 @@ def test_next_trains_tool_happy_path():
     first = response["trains"][0]
     assert (first["number"], first["departs"], first["service_date"]) == (
         "90006",
-        "23:50",
+        "11:50 pm",
         "2026-12-21",
     )
 
@@ -79,3 +91,99 @@ def test_next_trains_tool_happy_path():
 def test_next_trains_limit_is_clamped(limit, expected):
     response = server.next_trains("CSMT", "Kalyan", "18:00", "2026-12-21", limit=limit)
     assert len(response["trains"]) == expected
+
+
+def test_route_tool_happy_path():
+    response = server.route("churchgate", "thana")
+    assert (response["from"], response["to"]) == ("Churchgate", "Thane")
+    assert response["changes"] == ["Dadar"]
+    assert response["total_stops"] == 19
+    assert response["legs"] == [
+        {
+            "line": "Western",
+            "branch": "main",
+            "board": "Churchgate",
+            "alight": "Dadar",
+            "stops": 8,
+        },
+        {"line": "Central", "branch": "main", "board": "Dadar", "alight": "Thane", "stops": 11},
+    ]
+
+
+def test_route_tool_without_a_direct_train_has_no_warning():
+    assert server.route("Churchgate", "Thane")["warnings"] == []
+
+
+def test_route_tool_warns_when_some_trains_go_direct():
+    response = server.route("Goregaon", "Panvel")
+    assert response["changes"] == ["Wadala Road"]
+    assert response["warnings"] == [
+        "Some trains go direct from Goregaon to Panvel. Use next_trains to get the times."
+    ]
+
+
+def test_route_tool_without_a_change_has_no_direct_train_warning():
+    assert server.route("CSMT", "Thane")["warnings"] == []
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda: server.route("Kharkopar", "CSMT"),
+        lambda: server.route("CSMT", "Kharkopar"),
+        lambda: server.next_trains("CSMT", "Kharkopar", "4 am", "2026-12-21"),
+    ],
+    ids=["route_from", "route_to", "next_trains"],
+)
+def test_warning_when_a_station_name_is_not_an_exact_match(call):
+    assert call()["warnings"] == ["'Kharkopar' was read as Kopar."]
+
+
+@pytest.mark.parametrize(
+    ("from_station", "to_station", "message", "has_suggestions"),
+    [
+        ("VT", "CSMT", "From and to are the same station.", False),
+        ("Hogwarts", "CSMT", "No station matches 'Hogwarts'.", True),
+        ("CSMT", "Hogwarts", "No station matches 'Hogwarts'.", True),
+        ("CSMT", "road", "More than one station matches 'road'.", True),
+        ("", "CSMT", "No station matches ''.", False),
+    ],
+    ids=["same", "unknown_from", "unknown_to", "ambiguous", "empty"],
+)
+def test_route_tool_errors_are_messages(from_station, to_station, message, has_suggestions):
+    response = server.route(from_station, to_station)
+    assert response["error"] == message
+    assert bool(response["suggestions"]) is has_suggestions
+
+
+def test_route_tool_without_a_path_is_an_error_message(monkeypatch, fixture_db_path, tmp_path):
+    path = tmp_path / "island.sqlite"
+    path.write_bytes(fixture_db_path.read_bytes())
+    with closing(sqlite3.connect(path)) as writable:
+        writable.execute("INSERT INTO stations (id, name) VALUES ('atlantis', 'Atlantis')")
+        writable.execute("INSERT INTO station_aliases VALUES ('atlantis', 'atlantis')")
+        writable.commit()
+    monkeypatch.setenv(DB_ENV_VAR, str(path))
+    response = server.route("CSMT", "Atlantis")
+    assert response["error"] == "No route connects CSMT and Atlantis."
+    assert response["suggestions"] == []
+
+
+def test_line_info_tool():
+    line = server.line_info("harbour line")["line"]
+    assert (line["id"], line["name"]) == ("harbour", "Harbour")
+    assert [(b["name"], b["starts_at"]) for b in line["branches"]] == [
+        ("main", None),
+        ("goregaon", "Wadala Road"),
+    ]
+    assert line["branches"][0]["stations"][0] == {
+        "name": "CSMT",
+        "interchange": True,
+        "other_lines": ["Central"],
+    }
+
+
+def test_line_info_tool_unknown_line_is_an_error_message_with_line_names():
+    response = server.line_info("blue line")
+    assert response["error"] == "No line matches 'blue line'."
+    assert set(response["suggestions"]) == {"Central", "Harbour", "Trans-Harbour", "Western"}

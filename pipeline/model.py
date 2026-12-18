@@ -7,8 +7,13 @@ from typing import Any
 
 from mumbai_local_mcp.timeutil import hhmm_to_min
 
-# The importer names the railway. The database names the line.
-_LINE_BY_RAILWAY = {"CR": "central"}
+# The importer names the railway and its own name of the line. The database uses one line id.
+_LINE_BY_RAILWAY_LINE = {
+    ("CR", "main"): "central",
+    ("CR", "harbour"): "harbour",
+    ("CR", "transharbour"): "trans_harbour",
+    ("WR", "western"): "western",
+}
 
 
 @dataclass
@@ -48,13 +53,13 @@ def load_railview_json(path: Path) -> list[TrainRecord]:
 
 
 def _train_from_json(item: dict[str, Any]) -> TrainRecord:
-    railway = item["railway"]
-    if railway not in _LINE_BY_RAILWAY:
-        raise ValueError(f"train {item['number']}: unknown railway {railway!r}")
+    railway, line = item["railway"], item["line"]
+    if (railway, line) not in _LINE_BY_RAILWAY_LINE:
+        raise ValueError(f"train {item['number']}: unknown line {line!r} of railway {railway!r}")
     return TrainRecord(
         number=item["number"],
         code=item.get("code"),
-        line=_LINE_BY_RAILWAY[railway],
+        line=_LINE_BY_RAILWAY_LINE[railway, line],
         direction=item["direction"],
         direction_changes_at=item.get("direction_changes_at"),
         ac=item["ac"],

@@ -1,8 +1,9 @@
 # Each key is a station id. Each value lists other spellings of the station name.
 # The match ignores case, spaces and punctuation.
-# A spelling that differs only by spaces or case (Vidya Vihar, Kalyan Jn) needs no entry.
+# A spelling that differs only by spaces, case or punctuation (Vidya Vihar, Kings Circle) needs no entry.
 # Do not delete the spellings that the timetable importer writes: Kalva, Ambarnath, Diwa, Umbermalli.
 # The real import fails with UnknownStation without them.
+# Some spellings come from the ALIASES table of the timetable importer.
 csmt: [VT, CST, CSTM, Victoria Terminus, Bombay VT, Chhatrapati Shivaji Maharaj Terminus, Mumbai CST, Mumbai CSMT]
 thane: [Thana]
 kalwa: [Kalva]
@@ -13,3 +14,12 @@ bhivpuri_road: [Bhivpuri]
 ambernath: [Ambarnath]
 diva: [Diwa]
 umbermali: [Umbermalli]
+mumbai_central: [Bombay Central, BCT, MMCT, "M'bai Central (L)"]
+mahalaxmi: [Mahalakshmi]
+kandivali: [Kandivli]
+ram_mandir: [Ram Nagar]
+wadala_road: [Wadala, Vadala Road, Vadala]
+gtb_nagar: [Guru Tegh Bahadur Nagar]
+belapur_cbd: [CBD Belapur, Belapur]
+seawoods_darave_karave: [Seawoods, Seawood Darave Karave, Seawoods Darave]
+vasai_road: [Vasai, Bassein Road]

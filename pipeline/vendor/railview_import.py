@@ -2,7 +2,7 @@
 # File: backend/scripts/import_timetables.py
 # Commit: 0629cb23e2efd22ca8972cad38112e9fda8b65ca (2026-09-23)
 # Copyright (c) 2026 RailView contributors. MIT License: see LICENSE-railview.
-# Changes: only this header. Do not edit the code below; pipeline/import_cr.py adapts it.
+# Changes: only this header. Do not edit the code below; pipeline/import_timetables.py adapts it.
 """Import the official Mumbai suburban timetables into RailView.
 
     uv run python scripts/import_timetables.py

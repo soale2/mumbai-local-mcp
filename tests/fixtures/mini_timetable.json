@@ -696,6 +696,1082 @@
      735
     ]
    ]
+  },
+  {
+   "number": "91001",
+   "code": "PL 1",
+   "railway": "CR",
+   "line": "harbour",
+   "direction": "DN",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "CSMT",
+     780,
+     780
+    ],
+    [
+     "Masjid",
+     783,
+     783
+    ],
+    [
+     "Sandhurst Road",
+     786,
+     786
+    ],
+    [
+     "Dockyard Road",
+     789,
+     789
+    ],
+    [
+     "Reay Road",
+     792,
+     792
+    ],
+    [
+     "Cotton Green",
+     795,
+     795
+    ],
+    [
+     "Sewri",
+     798,
+     798
+    ],
+    [
+     "Wadala Road",
+     801,
+     801
+    ],
+    [
+     "GTB Nagar",
+     804,
+     804
+    ],
+    [
+     "Chunabhatti",
+     807,
+     807
+    ],
+    [
+     "Kurla",
+     810,
+     810
+    ],
+    [
+     "Tilak Nagar",
+     813,
+     813
+    ],
+    [
+     "Chembur",
+     816,
+     816
+    ],
+    [
+     "Govandi",
+     819,
+     819
+    ],
+    [
+     "Mankhurd",
+     822,
+     822
+    ],
+    [
+     "Vashi",
+     825,
+     825
+    ],
+    [
+     "Sanpada",
+     828,
+     828
+    ],
+    [
+     "Juinagar",
+     831,
+     831
+    ],
+    [
+     "Nerul",
+     834,
+     834
+    ],
+    [
+     "Seawoods Darave Karave",
+     837,
+     837
+    ],
+    [
+     "Belapur CBD",
+     840,
+     840
+    ],
+    [
+     "Kharghar",
+     843,
+     843
+    ],
+    [
+     "Mansarovar",
+     846,
+     846
+    ],
+    [
+     "Khandeshwar",
+     849,
+     849
+    ],
+    [
+     "Panvel",
+     852,
+     852
+    ]
+   ]
+  },
+  {
+   "number": "91002",
+   "code": "PL 2",
+   "railway": "CR",
+   "line": "harbour",
+   "direction": "UP",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "Panvel",
+     870,
+     870
+    ],
+    [
+     "Khandeshwar",
+     873,
+     873
+    ],
+    [
+     "Mansarovar",
+     876,
+     876
+    ],
+    [
+     "Kharghar",
+     879,
+     879
+    ],
+    [
+     "Belapur CBD",
+     882,
+     882
+    ],
+    [
+     "Seawoods Darave Karave",
+     885,
+     885
+    ],
+    [
+     "Nerul",
+     888,
+     888
+    ],
+    [
+     "Juinagar",
+     891,
+     891
+    ],
+    [
+     "Sanpada",
+     894,
+     894
+    ],
+    [
+     "Vashi",
+     897,
+     897
+    ],
+    [
+     "Mankhurd",
+     900,
+     900
+    ],
+    [
+     "Govandi",
+     903,
+     903
+    ],
+    [
+     "Chembur",
+     906,
+     906
+    ],
+    [
+     "Tilak Nagar",
+     909,
+     909
+    ],
+    [
+     "Kurla",
+     912,
+     912
+    ],
+    [
+     "Chunabhatti",
+     915,
+     915
+    ],
+    [
+     "GTB Nagar",
+     918,
+     918
+    ],
+    [
+     "Wadala Road",
+     921,
+     921
+    ],
+    [
+     "Sewri",
+     924,
+     924
+    ],
+    [
+     "Cotton Green",
+     927,
+     927
+    ],
+    [
+     "Reay Road",
+     930,
+     930
+    ],
+    [
+     "Dockyard Road",
+     933,
+     933
+    ],
+    [
+     "Sandhurst Road",
+     936,
+     936
+    ],
+    [
+     "Masjid",
+     939,
+     939
+    ],
+    [
+     "CSMT",
+     942,
+     942
+    ]
+   ]
+  },
+  {
+   "number": "91003",
+   "code": "GN 1",
+   "railway": "CR",
+   "line": "harbour",
+   "direction": "DN",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "CSMT",
+     790,
+     790
+    ],
+    [
+     "Masjid",
+     793,
+     793
+    ],
+    [
+     "Sandhurst Road",
+     796,
+     796
+    ],
+    [
+     "Dockyard Road",
+     799,
+     799
+    ],
+    [
+     "Reay Road",
+     802,
+     802
+    ],
+    [
+     "Cotton Green",
+     805,
+     805
+    ],
+    [
+     "Sewri",
+     808,
+     808
+    ],
+    [
+     "Wadala Road",
+     811,
+     811
+    ],
+    [
+     "King's Circle",
+     814,
+     814
+    ],
+    [
+     "Mahim",
+     817,
+     817
+    ],
+    [
+     "Bandra",
+     820,
+     820
+    ],
+    [
+     "Khar Road",
+     823,
+     823
+    ],
+    [
+     "Santacruz",
+     826,
+     826
+    ],
+    [
+     "Vile Parle",
+     829,
+     829
+    ],
+    [
+     "Andheri",
+     832,
+     832
+    ],
+    [
+     "Jogeshwari",
+     835,
+     835
+    ],
+    [
+     "Ram Mandir",
+     838,
+     838
+    ],
+    [
+     "Goregaon",
+     841,
+     841
+    ]
+   ]
+  },
+  {
+   "number": "91004",
+   "code": "GN 2",
+   "railway": "CR",
+   "line": "harbour",
+   "direction": "UP",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "Goregaon",
+     880,
+     880
+    ],
+    [
+     "Jogeshwari",
+     883,
+     883
+    ],
+    [
+     "Andheri",
+     886,
+     886
+    ],
+    [
+     "Vile Parle",
+     889,
+     889
+    ],
+    [
+     "Santacruz",
+     892,
+     892
+    ],
+    [
+     "Khar Road",
+     895,
+     895
+    ],
+    [
+     "Bandra",
+     898,
+     898
+    ],
+    [
+     "Mahim",
+     901,
+     901
+    ],
+    [
+     "Wadala Road",
+     904,
+     904
+    ],
+    [
+     "Sewri",
+     907,
+     907
+    ],
+    [
+     "Cotton Green",
+     910,
+     910
+    ],
+    [
+     "Reay Road",
+     913,
+     913
+    ],
+    [
+     "Dockyard Road",
+     916,
+     916
+    ],
+    [
+     "Sandhurst Road",
+     919,
+     919
+    ],
+    [
+     "Masjid",
+     922,
+     922
+    ],
+    [
+     "CSMT",
+     925,
+     925
+    ]
+   ]
+  },
+  {
+   "number": "92001",
+   "code": "TV 1",
+   "railway": "CR",
+   "line": "transharbour",
+   "direction": "DN",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "Thane",
+     800,
+     800
+    ],
+    [
+     "Digha Gaon",
+     803,
+     803
+    ],
+    [
+     "Airoli",
+     806,
+     806
+    ],
+    [
+     "Rabale",
+     809,
+     809
+    ],
+    [
+     "Ghansoli",
+     812,
+     812
+    ],
+    [
+     "Kopar Khairane",
+     815,
+     815
+    ],
+    [
+     "Turbhe",
+     818,
+     818
+    ],
+    [
+     "Sanpada",
+     821,
+     821
+    ],
+    [
+     "Vashi",
+     824,
+     824
+    ]
+   ]
+  },
+  {
+   "number": "92002",
+   "code": "TV 2",
+   "railway": "CR",
+   "line": "transharbour",
+   "direction": "UP",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "Vashi",
+     840,
+     840
+    ],
+    [
+     "Sanpada",
+     843,
+     843
+    ],
+    [
+     "Turbhe",
+     846,
+     846
+    ],
+    [
+     "Kopar Khairane",
+     849,
+     849
+    ],
+    [
+     "Ghansoli",
+     852,
+     852
+    ],
+    [
+     "Rabale",
+     855,
+     855
+    ],
+    [
+     "Airoli",
+     858,
+     858
+    ],
+    [
+     "Digha Gaon",
+     861,
+     861
+    ],
+    [
+     "Thane",
+     864,
+     864
+    ]
+   ]
+  },
+  {
+   "number": "92003",
+   "code": "TP 1",
+   "railway": "CR",
+   "line": "transharbour",
+   "direction": "DN",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "Thane",
+     810,
+     810
+    ],
+    [
+     "Digha Gaon",
+     813,
+     813
+    ],
+    [
+     "Airoli",
+     816,
+     816
+    ],
+    [
+     "Rabale",
+     819,
+     819
+    ],
+    [
+     "Ghansoli",
+     822,
+     822
+    ],
+    [
+     "Kopar Khairane",
+     825,
+     825
+    ],
+    [
+     "Turbhe",
+     828,
+     828
+    ],
+    [
+     "Juinagar",
+     831,
+     831
+    ],
+    [
+     "Nerul",
+     834,
+     834
+    ],
+    [
+     "Seawoods Darave Karave",
+     837,
+     837
+    ],
+    [
+     "Belapur CBD",
+     840,
+     840
+    ],
+    [
+     "Kharghar",
+     843,
+     843
+    ],
+    [
+     "Mansarovar",
+     846,
+     846
+    ],
+    [
+     "Khandeshwar",
+     849,
+     849
+    ],
+    [
+     "Panvel",
+     852,
+     852
+    ]
+   ]
+  },
+  {
+   "number": "92004",
+   "code": "TP 2",
+   "railway": "CR",
+   "line": "transharbour",
+   "direction": "UP",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "Panvel",
+     890,
+     890
+    ],
+    [
+     "Khandeshwar",
+     893,
+     893
+    ],
+    [
+     "Mansarovar",
+     896,
+     896
+    ],
+    [
+     "Kharghar",
+     899,
+     899
+    ],
+    [
+     "Belapur CBD",
+     902,
+     902
+    ],
+    [
+     "Seawoods Darave Karave",
+     905,
+     905
+    ],
+    [
+     "Nerul",
+     908,
+     908
+    ],
+    [
+     "Juinagar",
+     911,
+     911
+    ],
+    [
+     "Turbhe",
+     914,
+     914
+    ],
+    [
+     "Kopar Khairane",
+     917,
+     917
+    ],
+    [
+     "Ghansoli",
+     920,
+     920
+    ],
+    [
+     "Rabale",
+     923,
+     923
+    ],
+    [
+     "Airoli",
+     926,
+     926
+    ],
+    [
+     "Digha Gaon",
+     929,
+     929
+    ],
+    [
+     "Thane",
+     932,
+     932
+    ]
+   ]
+  },
+  {
+   "number": "93001",
+   "code": "VR 1",
+   "railway": "WR",
+   "line": "western",
+   "direction": "DN",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "Churchgate",
+     800,
+     800
+    ],
+    [
+     "Mumbai Central",
+     810,
+     810
+    ],
+    [
+     "Dadar",
+     820,
+     820
+    ],
+    [
+     "Bandra",
+     830,
+     830
+    ],
+    [
+     "Andheri",
+     840,
+     840
+    ],
+    [
+     "Borivali",
+     850,
+     850
+    ],
+    [
+     "Virar",
+     860,
+     860
+    ]
+   ]
+  },
+  {
+   "number": "93002",
+   "code": "VR 2",
+   "railway": "WR",
+   "line": "western",
+   "direction": "UP",
+   "direction_changes_at": null,
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "Virar",
+     820,
+     820
+    ],
+    [
+     "Nallasopara",
+     823,
+     823
+    ],
+    [
+     "Vasai Road",
+     826,
+     826
+    ],
+    [
+     "Naigaon",
+     829,
+     829
+    ],
+    [
+     "Bhayandar",
+     832,
+     832
+    ],
+    [
+     "Mira Road",
+     835,
+     835
+    ],
+    [
+     "Dahisar",
+     838,
+     838
+    ],
+    [
+     "Borivali",
+     841,
+     841
+    ],
+    [
+     "Kandivali",
+     844,
+     844
+    ],
+    [
+     "Malad",
+     847,
+     847
+    ],
+    [
+     "Goregaon",
+     850,
+     850
+    ],
+    [
+     "Ram Mandir",
+     853,
+     853
+    ],
+    [
+     "Jogeshwari",
+     856,
+     856
+    ],
+    [
+     "Andheri",
+     859,
+     859
+    ],
+    [
+     "Vile Parle",
+     862,
+     862
+    ],
+    [
+     "Santacruz",
+     865,
+     865
+    ],
+    [
+     "Khar Road",
+     868,
+     868
+    ],
+    [
+     "Bandra",
+     871,
+     871
+    ],
+    [
+     "Mahim",
+     874,
+     874
+    ],
+    [
+     "Matunga Road",
+     877,
+     877
+    ],
+    [
+     "Dadar",
+     880,
+     880
+    ],
+    [
+     "Prabhadevi",
+     883,
+     883
+    ],
+    [
+     "Lower Parel",
+     886,
+     886
+    ],
+    [
+     "Mahalaxmi",
+     889,
+     889
+    ],
+    [
+     "Mumbai Central",
+     892,
+     892
+    ],
+    [
+     "Grant Road",
+     895,
+     895
+    ],
+    [
+     "Charni Road",
+     898,
+     898
+    ],
+    [
+     "Marine Lines",
+     901,
+     901
+    ],
+    [
+     "Churchgate",
+     904,
+     904
+    ]
+   ]
+  },
+  {
+   "number": "91005",
+   "code": "GP 1",
+   "railway": "CR",
+   "line": "harbour",
+   "direction": "UP",
+   "direction_changes_at": "Wadala Road",
+   "ac": false,
+   "non_ac_at_weekends": false,
+   "cars": 12,
+   "days": "all",
+   "ladies_special": false,
+   "ladies_coaches_reserved": false,
+   "stops": [
+    [
+     "Goregaon",
+     920,
+     920
+    ],
+    [
+     "Andheri",
+     926,
+     926
+    ],
+    [
+     "Bandra",
+     932,
+     932
+    ],
+    [
+     "Mahim",
+     938,
+     938
+    ],
+    [
+     "King's Circle",
+     944,
+     944
+    ],
+    [
+     "Wadala Road",
+     950,
+     950
+    ],
+    [
+     "GTB Nagar",
+     956,
+     956
+    ],
+    [
+     "Chunabhatti",
+     962,
+     962
+    ],
+    [
+     "Kurla",
+     968,
+     968
+    ],
+    [
+     "Vashi",
+     974,
+     974
+    ],
+    [
+     "Belapur CBD",
+     980,
+     980
+    ],
+    [
+     "Panvel",
+     986,
+     986
+    ]
+   ]
   }
  ],
  "corrections": [],

@@ -21,6 +21,17 @@ CREATE TABLE line_stations (
     station_id TEXT NOT NULL REFERENCES stations (id),
     PRIMARY KEY (line_id, branch, seq)
 );
+CREATE TABLE line_paths (
+    line_id TEXT NOT NULL REFERENCES lines (id),
+    branch TEXT NOT NULL,
+    seq INTEGER NOT NULL,
+    station_id TEXT NOT NULL REFERENCES stations (id),
+    PRIMARY KEY (line_id, branch, seq)
+);
+CREATE TABLE line_aliases (
+    alias_norm TEXT PRIMARY KEY,
+    line_id TEXT NOT NULL REFERENCES lines (id)
+);
 CREATE TABLE trains (
     id INTEGER PRIMARY KEY,
     number TEXT NOT NULL,

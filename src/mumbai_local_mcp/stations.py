@@ -3,9 +3,8 @@
 import sqlite3
 from dataclasses import dataclass
 
-from rapidfuzz import fuzz, process
-
 from mumbai_local_mcp.db import station_name
+from mumbai_local_mcp.matching import rank
 from mumbai_local_mcp.names import normalize
 
 _MIN_SCORE = 0.70
@@ -15,13 +14,20 @@ _CERTAIN_SCORE = 0.95
 
 
 @dataclass
+class LineBranch:
+    """A branch of a line. The field line is the display name of the line."""
+
+    line: str
+    branch: str
+
+
+@dataclass
 class StationMatch:
-    """A station that matches a query, with the lines and branches it is on."""
+    """A station that matches a query, with each line and branch it is on."""
 
     id: str
     name: str
-    lines: list[str]
-    branches: list[str]
+    lines: list[LineBranch]
     score: float
 
 
@@ -74,22 +80,12 @@ def resolve(conn: sqlite3.Connection, query: str) -> StationMatch:
     return matches[0]
 
 
-def _similarity(query: str, choice: str, **_: object) -> float:
-    # This is the one place that rescales the rapidfuzz score from 0-100 to 0.0-1.0.
-    return fuzz.WRatio(query, choice) / 100
-
-
 def _rank_stations(conn: sqlite3.Connection, key: str, min_score: float) -> list[tuple[str, float]]:
     aliases = {
         row["alias_norm"]: row["station_id"]
         for row in conn.execute("SELECT alias_norm, station_id FROM station_aliases")
     }
-    # Several aliases can point to one station. The results come best first, so keep the first.
-    best: dict[str, float] = {}
-    for alias, score, _ in process.extract(key, aliases.keys(), scorer=_similarity, limit=None):
-        if score >= min_score:
-            best.setdefault(aliases[alias], score)
-    return list(best.items())
+    return [(station_id, score) for station_id, score in rank(key, aliases) if score >= min_score]
 
 
 def _suggestions(conn: sqlite3.Connection, query: str) -> list[StationMatch]:
@@ -103,9 +99,9 @@ def _suggestions(conn: sqlite3.Connection, query: str) -> list[StationMatch]:
 def _match(conn: sqlite3.Connection, station_id: str, score: float) -> StationMatch:
     name = station_name(conn, station_id)
     rows = conn.execute(
-        "SELECT DISTINCT line_id, branch FROM line_stations WHERE station_id = ?"
-        " ORDER BY line_id, branch",
+        "SELECT l.name, ls.branch FROM line_stations AS ls JOIN lines AS l ON l.id = ls.line_id"
+        " WHERE ls.station_id = ? ORDER BY l.id, ls.branch",
         (station_id,),
     ).fetchall()
-    lines = list(dict.fromkeys(row["line_id"] for row in rows))
-    return StationMatch(station_id, name, lines, [row["branch"] for row in rows], score)
+    lines = [LineBranch(row["name"], row["branch"]) for row in rows]
+    return StationMatch(station_id, name, lines, score)

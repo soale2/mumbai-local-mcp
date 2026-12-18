@@ -7,6 +7,8 @@ Usage:
 import argparse
 import sqlite3
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import date
 from itertools import groupby, pairwise
 from pathlib import Path
@@ -30,28 +32,74 @@ def validate(db: Path, expected_trains: int | None = None) -> list[str]:
         db: The SQLite file to check.
         expected_trains: The train count from the importer. Skip the count check if None.
     """
-    if not db.is_file():
-        raise FileNotFoundError(f"database file not found: {db}")
-    # Read-only mode never creates a file.
-    connection = sqlite3.connect(f"{db.resolve().as_uri()}?mode=ro", uri=True)
-    try:
+    with _open_read_only(db) as connection:
         problems = [
+            *_check_trains_exist(connection),
             *_check_branch_directions(connection),
             *_check_time_order(connection),
-            *_check_station_lines(connection),
+            *_check_stations_have_a_line(connection),
             *_check_stop_counts(connection),
             *_check_meta(connection),
         ]
         if expected_trains is not None:
             problems.extend(_check_train_count(connection, expected_trains))
         return problems
+
+
+def find_warnings(db: Path) -> list[str]:
+    """Return one message for each condition that can occur in a correct file."""
+    with _open_read_only(db) as connection:
+        return [*_lines_without_trains(connection), *_stops_on_other_lines(connection)]
+
+
+@contextmanager
+def _open_read_only(db: Path) -> Iterator[sqlite3.Connection]:
+    if not db.is_file():
+        raise FileNotFoundError(f"database file not found: {db}")
+    # Read-only mode never creates a file.
+    connection = sqlite3.connect(f"{db.resolve().as_uri()}?mode=ro", uri=True)
+    try:
+        yield connection
     finally:
         connection.close()
 
 
+def _lines_without_trains(db: sqlite3.Connection) -> list[str]:
+    # A build from some of the PDFs leaves the other lines without trains.
+    rows = db.execute(
+        "SELECT id FROM lines WHERE id NOT IN (SELECT line_id FROM trains) ORDER BY id"
+    )
+    return [f"warning: line {line_id} has no trains" for (line_id,) in rows]
+
+
+def _stops_on_other_lines(db: sqlite3.Connection) -> list[str]:
+    # A Harbour train can continue on the Western line to Borivali.
+    rows = db.execute(
+        "SELECT DISTINCT t.number, t.line_id, s.station_id FROM stop_times s"
+        " JOIN trains t ON t.id = s.train_id"
+        " WHERE s.station_id IN (SELECT station_id FROM line_stations)"
+        " AND s.station_id NOT IN"
+        " (SELECT station_id FROM line_stations WHERE line_id = t.line_id)"
+        " ORDER BY t.number, s.seq"
+    )
+    return [
+        f"warning: train {number}: station {station} is not on line {line}"
+        for number, line, station in rows
+    ]
+
+
+def _check_trains_exist(db: sqlite3.Connection) -> list[str]:
+    has_trains = db.execute("SELECT EXISTS (SELECT 1 FROM trains)").fetchone()[0]
+    return [] if has_trains else ["the file has no trains"]
+
+
 def _check_branch_directions(db: sqlite3.Connection) -> list[str]:
     problems = []
-    branches = db.execute("SELECT DISTINCT line_id, branch FROM line_stations").fetchall()
+    # A build from some of the PDFs leaves the other lines without trains.
+    branches = db.execute(
+        "SELECT DISTINCT line_id, branch FROM line_stations"
+        " WHERE line_id IN (SELECT line_id FROM trains)"
+    ).fetchall()
     for line_id, branch in branches:
         for direction in DIRECTIONS:
             count = db.execute(
@@ -86,14 +134,13 @@ def _check_time_order(db: sqlite3.Connection) -> list[str]:
     return problems
 
 
-def _check_station_lines(db: sqlite3.Connection) -> list[str]:
+def _check_stations_have_a_line(db: sqlite3.Connection) -> list[str]:
     rows = db.execute(
         "SELECT DISTINCT t.number, s.station_id FROM stop_times s"
         " JOIN trains t ON t.id = s.train_id"
-        " WHERE s.station_id NOT IN"
-        " (SELECT station_id FROM line_stations WHERE line_id = t.line_id)"
+        " WHERE s.station_id NOT IN (SELECT station_id FROM line_stations)"
     )
-    return [f"train {number}: station {station} is not on the line" for number, station in rows]
+    return [f"train {number}: station {station} is not on any line" for number, station in rows]
 
 
 def _check_stop_counts(db: sqlite3.Connection) -> list[str]:
@@ -136,17 +183,18 @@ def _check_train_count(db: sqlite3.Connection, expected: int) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Run the checks. Exit with code 1 if there is a problem."""
+    """Run the checks. Exit with code 1 if there is a problem. A warning is not a problem."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("db", type=Path)
     parser.add_argument("--expected-trains", type=int, help="train count from the importer")
     args = parser.parse_args(argv)
     try:
         problems = validate(args.db, args.expected_trains)
+        warnings = find_warnings(args.db)
     except FileNotFoundError as exc:
         sys.exit(str(exc))
-    for problem in problems:
-        print(problem)
+    for message in [*warnings, *problems]:
+        print(message)
     if problems:
         sys.exit(1)
     print("no problems found")

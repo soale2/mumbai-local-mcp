@@ -34,12 +34,12 @@ def parse_user_time(s: str) -> int:
     Raises:
         ValueError: The text is not a valid 24-hour or am/pm time.
     """
-    error = ValueError(f"Couldn't read time '{s}'. Use e.g. 18:05 or 6:05 pm.")
+    error = ValueError(f"Couldn't read time '{s}'. Use a time such as 6:05 pm.")
     match = _USER_TIME.fullmatch(s.strip())
     if match is None:
         raise error
     hour, minute, meridiem = int(match[1]), int(match[2] or 0), match[3]
-    # A bare hour such as "6" is not clear: it can mean 06:00 or 18:00.
+    # A bare hour such as "6" is not clear: it can mean 6 am or 6 pm.
     if minute > 59 or (match[2] is None and meridiem is None):
         raise error
     if meridiem is None:
@@ -62,9 +62,9 @@ def hhmm_to_min(s: str) -> int:
 
 
 def fmt_min(m: int) -> str:
-    """Return the "HH:MM" text for a minute count. Wrap past midnight."""
+    """Return the 12-hour text for a minute count, such as "6:05 pm". Wrap past midnight."""
     hour, minute = divmod(m % MINUTES_PER_DAY, 60)
-    return f"{hour:02d}:{minute:02d}"
+    return f"{hour % 12 or 12}:{minute:02d} {'am' if hour < 12 else 'pm'}"
 
 
 def day_kind(d: date, holidays: set[date]) -> DayKind:

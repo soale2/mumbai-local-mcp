@@ -24,7 +24,8 @@ class UnknownStation(ValueError):
 
 def slugify(name: str) -> str:
     """Return a station name as a lowercase id with underscores."""
-    return re.sub(r"[^a-z0-9]+", "_", name.casefold()).strip("_")
+    without_apostrophes = name.casefold().replace("'", "")
+    return re.sub(r"[^a-z0-9]+", "_", without_apostrophes).strip("_")
 
 
 def build_db(
@@ -69,18 +70,58 @@ def _load_yaml(path: Path) -> Any:
 def _insert_lines(db: sqlite3.Connection, lines: list[dict[str, Any]]) -> None:
     for line in lines:
         db.execute("INSERT INTO lines (id, name) VALUES (?, ?)", (line["id"], line["name"]))
+        _insert_line_aliases(db, line)
         interchanges = {slugify(name) for name in line["interchanges"]}
-        for branch, names in line["branches"].items():
-            for seq, name in enumerate(names, start=1):
-                station_id = slugify(name)
-                db.execute(
-                    "INSERT OR IGNORE INTO stations (id, name, interchange) VALUES (?, ?, ?)",
-                    (station_id, name, station_id in interchanges),
-                )
-                db.execute(
-                    "INSERT INTO line_stations VALUES (?, ?, ?, ?)",
-                    (line["id"], branch, seq, station_id),
-                )
+        paths: dict[str, list[str]] = {}
+        for branch, spec in line["branches"].items():
+            station_ids = [slugify(name) for name in spec["stations"]]
+            for name, station_id in zip(spec["stations"], station_ids, strict=True):
+                _insert_station(db, station_id, name, station_id in interchanges)
+            _insert_sequence(db, "line_stations", line["id"], branch, station_ids)
+            paths[branch] = _branch_start(line["id"], branch, spec.get("from"), paths) + station_ids
+            _insert_sequence(db, "line_paths", line["id"], branch, paths[branch])
+
+
+def _insert_line_aliases(db: sqlite3.Connection, line: dict[str, Any]) -> None:
+    for spelling in [line["id"], line["name"], *line["aliases"]]:
+        owner = _add_alias(db, "line_aliases", "line_id", normalize(spelling), line["id"])
+        if owner != line["id"]:
+            raise ValueError(
+                f"line alias {spelling!r} for {line['id']} is already a name of {owner}"
+            )
+
+
+def _insert_station(db: sqlite3.Connection, station_id: str, name: str, interchange: bool) -> None:
+    # A station on more than one line is an interchange if one of its lines says so.
+    db.execute(
+        "INSERT INTO stations (id, name, interchange) VALUES (?, ?, ?)"
+        " ON CONFLICT (id) DO UPDATE SET interchange = interchange OR excluded.interchange",
+        (station_id, name, interchange),
+    )
+
+
+def _insert_sequence(
+    db: sqlite3.Connection, table: str, line_id: str, branch: str, station_ids: list[str]
+) -> None:
+    db.executemany(
+        f"INSERT INTO {table} (line_id, branch, seq, station_id) VALUES (?, ?, ?, ?)",
+        [(line_id, branch, seq, station_id) for seq, station_id in enumerate(station_ids, 1)],
+    )
+
+
+def _branch_start(
+    line_id: str, branch: str, start_name: str | None, paths: dict[str, list[str]]
+) -> list[str]:
+    if start_name is None:
+        return []
+    start_id = slugify(start_name)
+    for path in paths.values():
+        if start_id in path:
+            return path[: path.index(start_id) + 1]
+    raise UnknownStation(
+        f"branch {branch} of line {line_id} starts from {start_name!r}."
+        " That station is not on an earlier branch of the line."
+    )
 
 
 def _insert_aliases(db: sqlite3.Connection, aliases: dict[str, list[str]]) -> None:
@@ -88,18 +129,20 @@ def _insert_aliases(db: sqlite3.Connection, aliases: dict[str, list[str]]) -> No
         db.execute("INSERT INTO station_aliases VALUES (?, ?)", (normalize(name), station_id))
     for station_id, spellings in aliases.items():
         for spelling in spellings:
-            alias_norm = normalize(spelling)
-            try:
-                db.execute("INSERT INTO station_aliases VALUES (?, ?)", (alias_norm, station_id))
-            except sqlite3.IntegrityError:
-                owner = db.execute(
-                    "SELECT station_id FROM station_aliases WHERE alias_norm = ?", (alias_norm,)
-                ).fetchone()[0]
-                # The spelling equals a name of the same station. It adds nothing, so skip it.
-                if owner != station_id:
-                    raise UnknownStation(
-                        f"alias {spelling!r} for {station_id} is already a name of {owner}"
-                    ) from None
+            owner = _add_alias(db, "station_aliases", "station_id", normalize(spelling), station_id)
+            if owner != station_id:
+                raise UnknownStation(
+                    f"alias {spelling!r} for {station_id} is already a name of {owner}"
+                )
+
+
+def _add_alias(
+    db: sqlite3.Connection, table: str, owner_column: str, alias_norm: str, owner_id: str
+) -> str:
+    # A spelling can equal another name of the same owner. It adds nothing, so keep the old row.
+    db.execute(f"INSERT OR IGNORE INTO {table} VALUES (?, ?)", (alias_norm, owner_id))
+    query = f"SELECT {owner_column} FROM {table} WHERE alias_norm = ?"
+    return db.execute(query, (alias_norm,)).fetchone()[0]
 
 
 def _insert_holidays(db: sqlite3.Connection, holidays: list[dict[str, Any]]) -> None:

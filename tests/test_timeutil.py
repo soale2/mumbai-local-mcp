@@ -42,7 +42,7 @@ def test_parse_user_time_rejects_invalid_text(text):
 def test_parse_user_time_error_message_names_input():
     with pytest.raises(ValueError) as error:
         parse_user_time("soon")
-    assert str(error.value) == "Couldn't read time 'soon'. Use e.g. 18:05 or 6:05 pm."
+    assert str(error.value) == "Couldn't read time 'soon'. Use a time such as 6:05 pm."
 
 
 def test_hhmm_to_min_allows_hours_past_midnight():
@@ -50,11 +50,15 @@ def test_hhmm_to_min_allows_hours_past_midnight():
 
 
 def test_fmt_min_wraps_past_midnight():
-    assert fmt_min(1450) == "00:10"
+    assert fmt_min(1450) == "12:10 am"
 
 
 def test_fmt_min_formats_evening_time():
-    assert fmt_min(1085) == "18:05"
+    assert fmt_min(1085) == "6:05 pm"
+
+
+def test_fmt_min_formats_noon_and_midnight():
+    assert (fmt_min(720), fmt_min(0)) == ("12:00 pm", "12:00 am")
 
 
 def test_now_ist_uses_ist_zone():

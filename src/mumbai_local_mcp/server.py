@@ -10,7 +10,7 @@ from typing import Any, Literal
 
 from mcp.server.mcpserver import MCPServer
 
-from mumbai_local_mcp import stations, trains
+from mumbai_local_mcp import lines, routes, stations, trains
 from mumbai_local_mcp.db import meta, open_db
 from mumbai_local_mcp.timeutil import IST, now_ist, parse_user_time
 
@@ -18,6 +18,7 @@ NOTICE = "Times are scheduled, not live."
 SAME_STATION = "From and to are the same station."
 _MIN_LIMIT = 1
 _MAX_LIMIT = 20
+_EXACT_SCORE = 1.0
 
 mcp = MCPServer("mumbai-local")
 
@@ -47,11 +48,13 @@ def next_trains(
 
     The times are scheduled times from the official timetable. They are not live.
     Use find_station when you are not sure of the name of a station.
+    Use route when the trip needs a change of train.
+    "line" names the line of each train. Two lines can connect the same two stations.
 
     Args:
         from_station: The station where the trip starts.
         to_station: The station where the trip ends.
-        after_time: The earliest departure, for example "18:05" or "6:05 pm".
+        after_time: The earliest departure, for example "6:05 pm".
             The default is now in India.
         date: The date of the trip as YYYY-MM-DD. The default is today in India.
         type: "fast" for fast trains, "slow" for trains that stop at all stations, or "any".
@@ -60,10 +63,7 @@ def next_trains(
     """
     with _connect() as conn:
         try:
-            origin = stations.resolve(conn, from_station)
-            destination = stations.resolve(conn, to_station)
-            if origin.id == destination.id:
-                raise ValueError(SAME_STATION)
+            origin, destination = _resolve_trip(conn, from_station, to_station)
             when = _departure_after(after_time, date)
         except (stations.StationNotFound, stations.AmbiguousStation, ValueError) as error:
             return _envelope(conn, _error_body(error))
@@ -76,12 +76,70 @@ def next_trains(
             ac=ac,
             limit=min(max(limit, _MIN_LIMIT), _MAX_LIMIT),
         )
+        warnings = [
+            *_read_as_warnings({from_station: origin, to_station: destination}),
+            *warnings,
+        ]
         body = {
             "from": origin.name,
             "to": destination.name,
             "trains": [asdict(option) for option in options],
         }
         return _envelope(conn, body, warnings)
+
+
+@mcp.tool()
+def route(from_station: str, to_station: str) -> dict[str, Any]:
+    """Plan a trip between two Mumbai local stations, with the changes between lines.
+
+    Use this tool when no direct train connects the two stations.
+    The result gives the legs of the trip. Each leg is one train ride, from "board" to "alight".
+    "changes" gives the stations where the rider changes trains.
+    "stops" counts the stations on the line after "board", up to and including "alight".
+    "total_stops" is the sum for all legs. A fast train stops at fewer stations.
+    This tool does not give times. Call next_trains for each leg to get times.
+
+    Args:
+        from_station: The station where the trip starts.
+        to_station: The station where the trip ends.
+    """
+    with _connect() as conn:
+        try:
+            origin, destination = _resolve_trip(conn, from_station, to_station)
+            plan = routes.plan_route(conn, origin.id, destination.id)
+            if plan is None:
+                raise ValueError(f"No route connects {origin.name} and {destination.name}.")
+        except (stations.StationNotFound, stations.AmbiguousStation, ValueError) as error:
+            return _envelope(conn, _error_body(error))
+        warnings = _read_as_warnings({from_station: origin, to_station: destination})
+        if plan.changes and trains.has_direct_train(conn, origin.id, destination.id):
+            warnings.append(
+                f"Some trains go direct from {origin.name} to {destination.name}."
+                " Use next_trains to get the times."
+            )
+        body = {"from": origin.name, "to": destination.name, **asdict(plan)}
+        return _envelope(conn, body, warnings)
+
+
+@mcp.tool()
+def line_info(line: str) -> dict[str, Any]:
+    """Give the branches of a Mumbai local line and the stations on each branch, in order.
+
+    "starts_at" is the junction where a branch leaves the line. It is null for the main branch.
+    "other_lines" gives the other lines that stop at a station.
+    "interchange" marks the main change stations only. A station with "other_lines" can have
+    "interchange" false.
+
+    Args:
+        line: The name of the line: "Central", "Harbour", "Trans-Harbour" or "Western".
+            Common names such as "main line" or "WR" also work.
+    """
+    with _connect() as conn:
+        try:
+            info = lines.line_info(conn, lines.resolve_line(conn, line))
+        except lines.LineNotFound as error:
+            return _envelope(conn, _error_body(error))
+        return _envelope(conn, {"line": asdict(info)})
 
 
 def main() -> None:
@@ -110,14 +168,34 @@ def _envelope(
     }
 
 
+def _resolve_trip(
+    conn: sqlite3.Connection, from_station: str, to_station: str
+) -> tuple[stations.StationMatch, stations.StationMatch]:
+    origin = stations.resolve(conn, from_station)
+    destination = stations.resolve(conn, to_station)
+    if origin.id == destination.id:
+        raise ValueError(SAME_STATION)
+    return origin, destination
+
+
+def _read_as_warnings(matches: dict[str, stations.StationMatch]) -> list[str]:
+    return [
+        f"{typed!r} was read as {match.name}."
+        for typed, match in matches.items()
+        if match.score < _EXACT_SCORE
+    ]
+
+
 def _error_body(error: Exception) -> dict[str, Any]:
     if isinstance(error, stations.StationNotFound):
-        suggestions = error.suggestions
+        suggestions = [match.name for match in error.suggestions]
     elif isinstance(error, stations.AmbiguousStation):
-        suggestions = error.candidates
+        suggestions = [match.name for match in error.candidates]
+    elif isinstance(error, lines.LineNotFound):
+        suggestions = error.suggestions
     else:
         suggestions = []
-    return {"error": str(error), "suggestions": [match.name for match in suggestions]}
+    return {"error": str(error), "suggestions": suggestions}
 
 
 def _departure_after(after_time: str | None, trip_date: str | None) -> datetime:

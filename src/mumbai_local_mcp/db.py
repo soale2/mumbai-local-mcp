@@ -43,3 +43,13 @@ def _default_path() -> Path:
     if from_env:
         return Path(from_env)
     return Path(str(resources.files("mumbai_local_mcp") / "data" / "snapshot.sqlite"))
+
+
+def line_paths(conn: sqlite3.Connection) -> dict[tuple[str, str], list[str]]:
+    """Return the station ids of each branch in order, by line id and branch name."""
+    paths: dict[tuple[str, str], list[str]] = {}
+    for row in conn.execute(
+        "SELECT line_id, branch, station_id FROM line_paths ORDER BY line_id, branch, seq"
+    ):
+        paths.setdefault((row["line_id"], row["branch"]), []).append(row["station_id"])
+    return paths

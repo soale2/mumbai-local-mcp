@@ -1,61 +1,179 @@
-# Central Railway line data. Station order is the order of travel on each branch.
-# The Kasara and Karjat branches continue from Kalyan, which belongs to the main branch.
+# Line data for the Mumbai suburban network. Station order is the order of travel on each branch.
+# The source for station order is backend/scripts/network_definitions.py in rail-view
+# (https://github.com/56steve/rail-view).
+# A branch with "from" continues from that station on an earlier branch of the same line.
+# A branch without "from" starts on its own. Only the main branch starts on its own.
+# Each line id and line name is also an alias of the line.
 lines:
   - id: central
-    name: Central Line
+    name: Central
+    aliases: [Main line, Central line, CR]
     interchanges: [CSMT, Dadar, Kurla, Thane, Kalyan]
     branches:
       main:
-        - CSMT
-        - Masjid
-        - Sandhurst Road
-        - Byculla
-        - Chinchpokli
-        - Currey Road
-        - Parel
-        - Dadar
-        - Matunga
-        - Sion
-        - Kurla
-        - Vidyavihar
-        - Ghatkopar
-        - Vikhroli
-        - Kanjurmarg
-        - Bhandup
-        - Nahur
-        - Mulund
-        - Thane
-        - Kalwa
-        - Mumbra
-        - Diva
-        - Kopar
-        - Dombivli
-        - Thakurli
-        - Kalyan
+        stations:
+          - CSMT
+          - Masjid
+          - Sandhurst Road
+          - Byculla
+          - Chinchpokli
+          - Currey Road
+          - Parel
+          - Dadar
+          - Matunga
+          - Sion
+          - Kurla
+          - Vidyavihar
+          - Ghatkopar
+          - Vikhroli
+          - Kanjurmarg
+          - Bhandup
+          - Nahur
+          - Mulund
+          - Thane
+          - Kalwa
+          - Mumbra
+          - Diva
+          - Kopar
+          - Dombivli
+          - Thakurli
+          - Kalyan
       kasara:
-        - Shahad
-        - Ambivli
-        - Titwala
-        - Khadavli
-        - Vasind
-        - Asangaon
-        - Atgaon
-        - Thansit
-        - Khardi
-        - Umbermali
-        - Kasara
+        from: Kalyan
+        stations:
+          - Shahad
+          - Ambivli
+          - Titwala
+          - Khadavli
+          - Vasind
+          - Asangaon
+          - Atgaon
+          - Thansit
+          - Khardi
+          - Umbermali
+          - Kasara
       karjat:
-        - Vithalwadi
-        - Ulhasnagar
-        - Ambernath
-        - Badlapur
-        - Vangani
-        - Shelu
-        - Neral
-        - Bhivpuri Road
-        - Karjat
-        - Palasdhari
-        - Kelavli
-        - Dolavli
-        - Lowjee
-        - Khopoli
+        from: Kalyan
+        stations:
+          - Vithalwadi
+          - Ulhasnagar
+          - Ambernath
+          - Badlapur
+          - Vangani
+          - Shelu
+          - Neral
+          - Bhivpuri Road
+          - Karjat
+          - Palasdhari
+          - Kelavli
+          - Dolavli
+          - Lowjee
+          - Khopoli
+  - id: harbour
+    name: Harbour
+    aliases: [Harbour line, HR]
+    interchanges: [CSMT, Wadala Road, Kurla, Vashi, Panvel, Mahim, Bandra, Andheri, Goregaon]
+    branches:
+      main:
+        stations:
+          - CSMT
+          - Masjid
+          - Sandhurst Road
+          - Dockyard Road
+          - Reay Road
+          - Cotton Green
+          - Sewri
+          - Wadala Road
+          - GTB Nagar
+          - Chunabhatti
+          - Kurla
+          - Tilak Nagar
+          - Chembur
+          - Govandi
+          - Mankhurd
+          - Vashi
+          - Sanpada
+          - Juinagar
+          - Nerul
+          - Seawoods Darave Karave
+          - Belapur CBD
+          - Kharghar
+          - Mansarovar
+          - Khandeshwar
+          - Panvel
+      goregaon:
+        from: Wadala Road
+        stations:
+          - King's Circle
+          - Mahim
+          - Bandra
+          - Khar Road
+          - Santacruz
+          - Vile Parle
+          - Andheri
+          - Jogeshwari
+          - Ram Mandir
+          - Goregaon
+  - id: trans_harbour
+    name: Trans-Harbour
+    aliases: [Trans-Harbour line, THB, THR]
+    interchanges: [Thane, Turbhe, Vashi, Panvel]
+    branches:
+      main:
+        stations:
+          - Thane
+          - Digha Gaon
+          - Airoli
+          - Rabale
+          - Ghansoli
+          - Kopar Khairane
+          - Turbhe
+          - Sanpada
+          - Vashi
+      panvel:
+        from: Turbhe
+        stations:
+          - Juinagar
+          - Nerul
+          - Seawoods Darave Karave
+          - Belapur CBD
+          - Kharghar
+          - Mansarovar
+          - Khandeshwar
+          - Panvel
+  - id: western
+    name: Western
+    aliases: [Western line, WR]
+    interchanges: [Dadar, Mahim, Bandra, Andheri, Goregaon]
+    branches:
+      main:
+        stations:
+          - Churchgate
+          - Marine Lines
+          - Charni Road
+          - Grant Road
+          - Mumbai Central
+          - Mahalaxmi
+          - Lower Parel
+          - Prabhadevi
+          - Dadar
+          - Matunga Road
+          - Mahim
+          - Bandra
+          - Khar Road
+          - Santacruz
+          - Vile Parle
+          - Andheri
+          - Jogeshwari
+          - Ram Mandir
+          - Goregaon
+          - Malad
+          - Kandivali
+          - Borivali
+          - Dahisar
+          - Mira Road
+          - Bhayandar
+          - Naigaon
+          - Vasai Road
+          - Nallasopara
+          - Virar

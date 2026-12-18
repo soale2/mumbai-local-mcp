@@ -4,8 +4,8 @@ from dataclasses import replace
 import pytest
 from conftest import FIXTURE_JSON, build_fixture_db
 
-from pipeline.model import load_railview_json
-from pipeline.validate import main, validate
+from pipeline.model import Stop, load_railview_json
+from pipeline.validate import find_warnings, main, validate
 
 
 def trains_in_both_directions():
@@ -20,6 +20,28 @@ def trains_in_both_directions():
 @pytest.fixture
 def db_path(tmp_path):
     return build_fixture_db(tmp_path / "snapshot.sqlite", trains_in_both_directions())
+
+
+@pytest.fixture
+def central_only_db_path(tmp_path):
+    trains = [train for train in trains_in_both_directions() if train.line == "central"]
+    return build_fixture_db(tmp_path / "central.sqlite", trains)
+
+
+@pytest.fixture
+def borivali_train_db_path(tmp_path):
+    """Build a file with one Harbour train that continues to Borivali on the Western line."""
+    trains = trains_in_both_directions()
+    harbour_train = next(
+        t for t in trains if t.line == "harbour" and t.stops[-1].station == "Goregaon"
+    )
+    end = harbour_train.stops[-1].arr
+    extended = replace(
+        harbour_train,
+        number="99999",
+        stops=[*harbour_train.stops, Stop("Borivali", end + 12, end + 12)],
+    )
+    return build_fixture_db(tmp_path / "borivali.sqlite", [*trains, extended])
 
 
 def change(path, *statements):
@@ -51,8 +73,7 @@ def test_validate_flags_orphan_station(db_path):
         "INSERT INTO stations (id, name) VALUES ('atlantis', 'Atlantis')",
         "UPDATE stop_times SET station_id = 'atlantis' WHERE train_id = 1 AND seq = 2",
     )
-    problems = validate(db_path)
-    assert any("atlantis" in problem for problem in problems)
+    assert any("atlantis is not on any line" in problem for problem in validate(db_path))
 
 
 def test_validate_flags_train_with_one_stop(db_path):
@@ -63,6 +84,37 @@ def test_validate_flags_train_with_one_stop(db_path):
 def test_validate_flags_branch_without_direction(db_path):
     change(db_path, "UPDATE trains SET direction = 'DN'")
     assert any("UP" in problem for problem in validate(db_path))
+
+
+def test_validate_accepts_lines_without_trains(central_only_db_path):
+    assert validate(central_only_db_path) == []
+
+
+def test_validate_flags_file_without_trains(tmp_path):
+    path = build_fixture_db(tmp_path / "empty.sqlite", [])
+    assert validate(path) == ["the file has no trains"]
+
+
+def test_find_warnings_names_each_line_without_trains(central_only_db_path):
+    assert find_warnings(central_only_db_path) == [
+        "warning: line harbour has no trains",
+        "warning: line trans_harbour has no trains",
+        "warning: line western has no trains",
+    ]
+
+
+def test_find_warnings_is_empty_when_all_lines_have_trains(db_path):
+    assert find_warnings(db_path) == []
+
+
+def test_validate_accepts_a_train_that_continues_on_another_line(borivali_train_db_path):
+    assert validate(borivali_train_db_path) == []
+
+
+def test_find_warnings_names_a_stop_on_another_line(borivali_train_db_path):
+    assert find_warnings(borivali_train_db_path) == [
+        "warning: train 99999: station borivali is not on line harbour"
+    ]
 
 
 def test_validate_flags_missing_meta_key(db_path):
@@ -99,6 +151,13 @@ def test_validate_does_not_create_a_missing_file(tmp_path):
 def test_main_prints_no_problems_for_a_good_file(db_path, capsys):
     main([str(db_path)])
     assert "no problems found" in capsys.readouterr().out
+
+
+def test_main_prints_warnings_and_does_not_fail(central_only_db_path, capsys):
+    main([str(central_only_db_path)])
+    output = capsys.readouterr().out
+    assert "warning: line western has no trains" in output
+    assert "no problems found" in output
 
 
 def test_main_exits_1_on_problems(db_path):
