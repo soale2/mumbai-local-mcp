@@ -22,6 +22,7 @@ pipeline/pdfs/
 # AI assistant and agent tool folders
 .claude/
 .claude-hve-tracking/
+.copilot-tracking/
 .superpowers/
 .gemini/
 .cursor/
