@@ -27,14 +27,5 @@ def test_open_db_missing_file_raises_clear_error(tmp_path: Path):
         db.open_db(tmp_path / "missing.sqlite")
 
 
-def test_open_db_without_path_or_snapshot_raises(monkeypatch):
-    monkeypatch.delenv(db.DB_ENV_VAR, raising=False)
-    snapshot = Path(db.__file__).parent / "data" / "snapshot.sqlite"
-    if snapshot.exists():
-        pytest.skip("The package snapshot exists.")
-    with pytest.raises(FileNotFoundError, match=db.DB_ENV_VAR):
-        db.open_db()
-
-
 def test_station_name_returns_the_name_of_the_station(conn):
     assert db.station_name(conn, "csmt") == "CSMT"

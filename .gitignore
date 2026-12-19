@@ -16,6 +16,9 @@ build/
 dist/
 pipeline/out/
 
+# Railway timetable PDFs (README.md gives the links)
+pipeline/pdfs/
+
 # AI assistant and agent tool folders
 .claude/
 .claude-hve-tracking/
@@ -33,7 +36,10 @@ pipeline/out/
 .serena/
 .junie/
 
-# Node (README image rendering)
+# Local development files
+.local-dev/
+
+# Node
 node_modules/
 
 # More Python tooling

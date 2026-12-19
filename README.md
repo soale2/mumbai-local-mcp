@@ -24,7 +24,7 @@ Ask your AI assistant about Mumbai local trains and get a clear answer. This sma
 
 You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or newer.
 
-> **Heads up:** this project is still in development. The repo has no converted timetable yet. The server has no train data until you build it (see "Build the data").
+> **Heads up:** this project is still in development. The repo includes the train data, so you do not build it.
 
 **1. Install**
 
@@ -42,37 +42,68 @@ uv run mumbai-local-mcp
 
 The server talks over stdio. It waits for an MCP client. This is normal.
 
-**3. Add it to Claude Desktop**
+**3. Connect your AI tool**
 
-Open the Claude Desktop config file (`claude_desktop_config.json`). Add this text. Change the two paths to the folder of your clone. `MUMBAI_LOCAL_DB` is the path of the database that you build (see "Build the data").
+This is a standard MCP server. It works with any AI tool that can start a local MCP server (stdio). Claude, Cursor, VS Code, Gemini CLI and Codex are examples.
+
+Most tools use this configuration. Change the path to the folder of your clone.
 
 ```json
 {
   "mcpServers": {
     "mumbai-local": {
       "command": "uv",
-      "args": ["--directory", "C:/path/to/mumbai-local-mcp", "run", "mumbai-local-mcp"],
-      "env": {"MUMBAI_LOCAL_DB": "C:/path/to/mumbai-local-mcp/pipeline/out/timetable.sqlite"}
+      "args": ["--directory", "/path/to/mumbai-local-mcp", "run", "mumbai-local-mcp"]
     }
   }
 }
 ```
 
-Restart Claude Desktop. Then ask it about a train.
+Put it in the file that your tool reads:
+
+| AI tool | Where to add the server |
+|---|---|
+| Claude Desktop | `claude_desktop_config.json`. Open it from Settings > Developer > Edit Config. |
+| Cursor | `~/.cursor/mcp.json`, or `.cursor/mcp.json` in a project |
+| Gemini CLI | `~/.gemini/settings.json` |
+| VS Code | `.mcp.json` in the top folder of your project |
+| Claude Code | Use the command below. |
+| Codex | Use the command below. |
+| Other tools | Find "MCP server" in the help of the tool. Give it the same command and arguments. |
+
+For Claude Code:
+
+```bash
+claude mcp add mumbai-local -- uv --directory /path/to/mumbai-local-mcp run mumbai-local-mcp
+```
+
+For Codex:
+
+```bash
+codex mcp add mumbai-local -- uv --directory /path/to/mumbai-local-mcp run mumbai-local-mcp
+```
+
+If the file already has settings, keep them and add only the `mumbai-local` part. If the tool cannot find `uv`, give the full path of the `uv` program.
+
+Restart your AI tool. Then ask it about a train.
+
+Some tools can only connect to a server by URL. They cannot use this server yet. A hosted server is on the roadmap.
 
 ## Build the data
 
-Download the timetable PDFs from the Central Railway and Western Railway websites. Save them in `pipeline/pdfs/` with these file names:
+Do this only when you want to change the train data. The repo already includes a database.
 
-| File name | Content |
-|---|---|
-| `cr-main-dn.pdf` | Central main line, Down trains |
-| `cr-main-up.pdf` | Central main line, Up trains |
-| `cr-harbour-dn.pdf` | Harbour line, Down trains |
-| `cr-harbour-up.pdf` | Harbour line, Up trains |
-| `cr-transharbour.pdf` | Trans-Harbour line, both directions |
-| `wr-dn.pdf` | Western line, Down trains |
-| `wr-up.pdf` | Western line, Up trains |
+Download the seven timetable PDFs. Save them in `pipeline/pdfs/` and keep the file names. The railways made these PDFs, but the original links on their websites do not work now. The links below go to the copies in the [rail-view](https://github.com/56steve/rail-view) project.
+
+| PDF | Content | Start date |
+|---|---|---|
+| [`cr-main-dn.pdf`](https://raw.githubusercontent.com/56steve/rail-view/0629cb23e2efd22ca8972cad38112e9fda8b65ca/backend/data/timetables/cr-main-dn.pdf) | Central main line, Down trains | 5 October 2024 |
+| [`cr-main-up.pdf`](https://raw.githubusercontent.com/56steve/rail-view/0629cb23e2efd22ca8972cad38112e9fda8b65ca/backend/data/timetables/cr-main-up.pdf) | Central main line, Up trains | 5 October 2024 |
+| [`cr-harbour-dn.pdf`](https://raw.githubusercontent.com/56steve/rail-view/0629cb23e2efd22ca8972cad38112e9fda8b65ca/backend/data/timetables/cr-harbour-dn.pdf) | Harbour line, Down trains | 1 May 2026 |
+| [`cr-harbour-up.pdf`](https://raw.githubusercontent.com/56steve/rail-view/0629cb23e2efd22ca8972cad38112e9fda8b65ca/backend/data/timetables/cr-harbour-up.pdf) | Harbour line, Up trains | 1 May 2026 |
+| [`cr-transharbour.pdf`](https://raw.githubusercontent.com/56steve/rail-view/0629cb23e2efd22ca8972cad38112e9fda8b65ca/backend/data/timetables/cr-transharbour.pdf) | Trans-Harbour line, both directions | 13 January 2024 |
+| [`wr-dn.pdf`](https://raw.githubusercontent.com/56steve/rail-view/0629cb23e2efd22ca8972cad38112e9fda8b65ca/backend/data/timetables/wr-dn.pdf) | Western line, Down trains | 1 September 2026 |
+| [`wr-up.pdf`](https://raw.githubusercontent.com/56steve/rail-view/0629cb23e2efd22ca8972cad38112e9fda8b65ca/backend/data/timetables/wr-up.pdf) | Western line, Up trains | 1 September 2026 |
 
 Convert the PDFs to one JSON file.
 
@@ -82,21 +113,21 @@ uv run --group pipeline python -m pipeline.import_timetables --pdf-dir pipeline/
 
 Give `--cr-effective` or `--wr-effective` (format `YYYY-MM-DD`) only when your PDF is newer than the date in the converter.
 
-Build the SQLite database from the JSON file. For `--effective`, give the start date of the newest PDF.
+Build the SQLite database from the JSON file. This command replaces the database in the repo. For `--effective`, give the start date of the newest PDF.
 
 ```bash
-uv run python -m pipeline.build_db --json pipeline/out/timetable.json --out pipeline/out/timetable.sqlite --effective YYYY-MM-DD
+uv run python -m pipeline.build_db --json pipeline/out/timetable.json --out src/mumbai_local_mcp/data/snapshot.sqlite --effective YYYY-MM-DD
 ```
 
 Check the database.
 
 ```bash
-uv run python -m pipeline.validate pipeline/out/timetable.sqlite
+uv run python -m pipeline.validate src/mumbai_local_mcp/data/snapshot.sqlite
 ```
 
 The command prints `no problems found` when the data is good. A line that starts with `warning` is not a problem.
 
-Restart Claude Desktop to use the new database. If you start the server from a terminal, first set the environment variable `MUMBAI_LOCAL_DB` to the path of the SQLite file.
+Restart your AI tool to use the new database. To use a database in a different folder, set the environment variable `MUMBAI_LOCAL_DB` to the path of the file.
 
 ## Example questions
 
@@ -116,7 +147,8 @@ Keep these limits in mind:
 
 - **Times are scheduled, not live.** The server does not know about delays, cancellations or mega blocks. Check the station boards or official notices before you travel.
 - **No platform numbers.**
-- **The timetable changes from time to time.** The data is only as new as the last PDFs that you converted.
+- **Some data can be old.** The Central main line timetable is from October 2024 and the Trans-Harbour timetable is from January 2024. The railway can change trains after these dates. The `timetable_effective` date in an answer is the start date of the newest PDF, not of each line.
+- **Holidays use the Sunday timetable.** The holidays come from a Central Railway list. The server uses them for all lines. Some festival dates can change.
 
 The PDF converter is adapted from [rail-view](https://github.com/56steve/rail-view) (MIT license). Thank you for sharing it.
 

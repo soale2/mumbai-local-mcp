@@ -1,18 +1,21 @@
-# Public holidays that follow the Sunday timetable.
-# USER MUST VERIFY this list against the official Maharashtra government holiday list.
-# Fixed dates are certain. Dates that follow the lunar calendar are estimates.
-# This list does not include Eid, Muharram and other holidays that depend on the moon.
+# Days when the trains follow the Sunday timetable.
+# The Central Railway list "Holidays on which trains will run as per Sunday schedule" gives the
+# holidays. Do not add a public holiday that is not on that list.
+# The 2027 festival dates come from the central government holiday list for Maharashtra.
+# Ramzan Id depends on the moon. Some calendars give Holi as 2027-03-22.
+# Check the festival dates again when the state government publishes its 2027 list.
 - {date: 2026-12-25, name: Christmas}
 - {date: 2027-01-26, name: Republic Day}
-- {date: 2027-02-19, name: Shivaji Maharaj Jayanti}
-- {date: 2027-03-06, name: Mahashivratri}
-- {date: 2027-03-22, name: Holi (Dhulivandan)}
+- {date: 2027-03-10, name: Ramzan Id}
+- {date: 2027-03-23, name: Holi (second day)}
 - {date: 2027-03-26, name: Good Friday}
+- {date: 2027-04-07, name: Gudi Padwa}
 - {date: 2027-04-14, name: Dr. Ambedkar Jayanti}
 - {date: 2027-05-01, name: Maharashtra Day}
-- {date: 2027-05-20, name: Buddha Purnima}
 - {date: 2027-08-15, name: Independence Day}
-- {date: 2027-09-05, name: Ganesh Chaturthi}
+- {date: 2027-09-04, name: Ganesh Chaturthi}
 - {date: 2027-10-02, name: Gandhi Jayanti}
-- {date: 2027-10-29, name: Diwali (Lakshmi Pujan)}
+- {date: 2027-10-09, name: Dassera}
+- {date: 2027-10-29, name: Diwali (first day)}
+- {date: 2027-10-30, name: Diwali (second day)}
 - {date: 2027-12-25, name: Christmas}
