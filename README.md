@@ -4,6 +4,8 @@
 
 # Mumbai Local MCP
 
+[![Test coverage](https://codecov.io/gh/soale2/mumbai-local-mcp/branch/main/graph/badge.svg)](https://codecov.io/gh/soale2/mumbai-local-mcp)
+
 Ask your AI assistant about Mumbai local trains and get a clear answer. This small MCP server reads the official timetables of Central Railway and Western Railway. It finds the next train, plans a trip with changes, and lists the stations on a line. Times come from the timetable, so delays do not show.
 
 ## Lines covered

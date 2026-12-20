@@ -17,7 +17,11 @@ dependencies = [
 mumbai-local-mcp = "mumbai_local_mcp.server:main"
 
 [dependency-groups]
-dev = ["pytest", "ruff"]
+dev = [
+    "pytest",
+    "pytest-cov>=7.1.0",
+    "ruff",
+]
 pipeline = ["pdfplumber>=0.11.10"]
 
 [build-system]
@@ -30,6 +34,11 @@ packages = ["src/mumbai_local_mcp"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "."]
+
+[tool.coverage.run]
+include = ["src/*", "pipeline/*"]
+omit = ["pipeline/vendor/*"]
+branch = true
 
 [tool.ruff]
 line-length = 100

@@ -47,6 +47,7 @@ node_modules/
 *.egg-info/
 .mypy_cache/
 .coverage
+coverage.xml
 htmlcov/
 
 # SQLite side files (the snapshot itself is committed on purpose)
