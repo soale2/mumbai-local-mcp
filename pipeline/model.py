@@ -52,14 +52,31 @@ def load_railview_json(path: Path) -> list[TrainRecord]:
     return [_train_from_json(item) for item in document["trains"]]
 
 
-def _train_from_json(item: dict[str, Any]) -> TrainRecord:
+def load_start_dates(path: Path) -> dict[str, str]:
+    """Read the timetable start date of each line, by line id, from a rail-view JSON file.
+
+    If the PDFs of a line have different dates, use the oldest date.
+    """
+    document = json.loads(path.read_text(encoding="utf-8"))
+    dates: dict[str, str] = {}
+    for source in document["sources"]:
+        line_id = _line_id(source, "timetable source")
+        dates[line_id] = min(source["valid_from"], dates.get(line_id, source["valid_from"]))
+    return dates
+
+
+def _line_id(item: dict[str, Any], label: str) -> str:
     railway, line = item["railway"], item["line"]
     if (railway, line) not in _LINE_BY_RAILWAY_LINE:
-        raise ValueError(f"train {item['number']}: unknown line {line!r} of railway {railway!r}")
+        raise ValueError(f"{label}: unknown line {line!r} of railway {railway!r}")
+    return _LINE_BY_RAILWAY_LINE[railway, line]
+
+
+def _train_from_json(item: dict[str, Any]) -> TrainRecord:
     return TrainRecord(
         number=item["number"],
         code=item.get("code"),
-        line=_LINE_BY_RAILWAY_LINE[railway, line],
+        line=_line_id(item, f"train {item['number']}"),
         direction=item["direction"],
         direction_changes_at=item.get("direction_changes_at"),
         ac=item["ac"],

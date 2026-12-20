@@ -12,7 +12,7 @@ import yaml
 
 from mumbai_local_mcp.names import normalize
 from mumbai_local_mcp.timeutil import now_ist
-from pipeline.model import TrainRecord, load_railview_json
+from pipeline.model import TrainRecord, load_railview_json, load_start_dates
 
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 PIPELINE_DIR = Path(__file__).parent
@@ -36,9 +36,11 @@ def build_db(
     aliases_yaml: Path,
     holidays_yaml: Path,
     meta: dict[str, str],
+    start_dates: dict[str, str] | None = None,
 ) -> None:
     """Write a new SQLite file with the trains and the line data.
 
+    start_dates gives the timetable start date of each line, by line id.
     Replace the old file only after the new file is complete.
     If the build fails, the old file stays as it was.
     """
@@ -49,7 +51,7 @@ def build_db(
         with contextlib.closing(sqlite3.connect(temp)) as db:
             db.execute("PRAGMA foreign_keys = ON")
             db.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
-            _insert_lines(db, _load_yaml(lines_yaml)["lines"])
+            _insert_lines(db, _load_yaml(lines_yaml)["lines"], start_dates or {})
             _insert_aliases(db, _load_yaml(aliases_yaml))
             _insert_holidays(db, _load_yaml(holidays_yaml))
             station_ids = _station_ids_by_alias(db)
@@ -67,9 +69,14 @@ def _load_yaml(path: Path) -> Any:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
-def _insert_lines(db: sqlite3.Connection, lines: list[dict[str, Any]]) -> None:
+def _insert_lines(
+    db: sqlite3.Connection, lines: list[dict[str, Any]], start_dates: dict[str, str]
+) -> None:
     for line in lines:
-        db.execute("INSERT INTO lines (id, name) VALUES (?, ?)", (line["id"], line["name"]))
+        db.execute(
+            "INSERT INTO lines (id, name, timetable_effective) VALUES (?, ?, ?)",
+            (line["id"], line["name"], start_dates.get(line["id"])),
+        )
         _insert_line_aliases(db, line)
         interchanges = {slugify(name) for name in line["interchanges"]}
         paths: dict[str, list[str]] = {}
@@ -206,9 +213,6 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--json", type=Path, required=True, help="rail-view JSON file")
     parser.add_argument("--out", type=Path, required=True, help="SQLite file to write")
     parser.add_argument(
-        "--effective", type=date.fromisoformat, required=True, help="timetable start, YYYY-MM-DD"
-    )
-    parser.add_argument(
         "--valid-until", type=date.fromisoformat, help="timetable end, YYYY-MM-DD (optional)"
     )
     parser.add_argument("--source-pdfs", help="names of the source PDFs (default: the JSON name)")
@@ -219,12 +223,12 @@ def main(argv: list[str] | None = None) -> None:
         lines_yaml=PIPELINE_DIR / "lines.yaml",
         aliases_yaml=PIPELINE_DIR / "aliases.yaml",
         holidays_yaml=PIPELINE_DIR / "holidays.yaml",
+        start_dates=load_start_dates(args.json),
         meta={
-            "timetable_effective": args.effective.isoformat(),
             "timetable_valid_until": args.valid_until.isoformat() if args.valid_until else "",
             "built_at": now_ist().date().isoformat(),
             "source_pdfs": args.source_pdfs or args.json.name,
-            "schema_version": "1",
+            "schema_version": "2",
         },
     )
 

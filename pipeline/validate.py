@@ -14,13 +14,12 @@ from itertools import groupby, pairwise
 from pathlib import Path
 
 REQUIRED_META_KEYS = (
-    "timetable_effective",
     "timetable_valid_until",
     "built_at",
     "source_pdfs",
     "schema_version",
 )
-DATE_META_KEYS = ("timetable_effective", "timetable_valid_until", "built_at")
+DATE_META_KEYS = ("timetable_valid_until", "built_at")
 DIRECTIONS = ("UP", "DN")
 TRAIN_COUNT_TOLERANCE = 0.25
 
@@ -39,6 +38,7 @@ def validate(db: Path, expected_trains: int | None = None) -> list[str]:
             *_check_time_order(connection),
             *_check_stations_have_a_line(connection),
             *_check_stop_counts(connection),
+            *_check_start_dates(connection),
             *_check_meta(connection),
         ]
         if expected_trains is not None:
@@ -149,6 +149,18 @@ def _check_stop_counts(db: sqlite3.Connection) -> list[str]:
         " GROUP BY t.id HAVING COUNT(s.seq) < 2"
     )
     return [f"train {number}: fewer than 2 stops" for (number,) in rows]
+
+
+def _check_start_dates(db: sqlite3.Connection) -> list[str]:
+    rows = db.execute(
+        "SELECT id, timetable_effective FROM lines"
+        " WHERE id IN (SELECT line_id FROM trains) ORDER BY id"
+    )
+    return [
+        f"line {line_id}: the timetable start date is not a YYYY-MM-DD date: {value!r}"
+        for line_id, value in rows
+        if value is None or not _is_iso_date(value)
+    ]
 
 
 def _check_meta(db: sqlite3.Connection) -> list[str]:

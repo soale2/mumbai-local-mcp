@@ -7,7 +7,7 @@ from conftest import FIXTURE_JSON, FIXTURE_META, build_fixture_db
 
 from mumbai_local_mcp.names import normalize
 from pipeline.build_db import PIPELINE_DIR, UnknownStation, build_db, main
-from pipeline.model import Stop, load_railview_json
+from pipeline.model import Stop, load_railview_json, load_start_dates
 from pipeline.vendor.railview_import import CANONICAL_STATIONS
 
 
@@ -127,15 +127,14 @@ def test_alias_that_repeats_the_own_name_is_skipped(tmp_path):
 
 def run_main(tmp_path, *extra):
     out = tmp_path / "cli.sqlite"
-    main(["--json", str(FIXTURE_JSON), "--out", str(out), "--effective", "2026-06-29", *extra])
+    main(["--json", str(FIXTURE_JSON), "--out", str(out), *extra])
     return out
 
 
 def test_main_builds_the_file_with_meta_from_the_options(tmp_path):
     out = run_main(tmp_path, "--valid-until", "2027-06-28", "--source-pdfs", "up.pdf,dn.pdf")
     meta = dict(query(out, "SELECT key, value FROM meta"))
-    assert (meta["timetable_effective"], meta["timetable_valid_until"], meta["source_pdfs"]) == (
-        "2026-06-29",
+    assert (meta["timetable_valid_until"], meta["source_pdfs"]) == (
         "2027-06-28",
         "up.pdf,dn.pdf",
     )
@@ -144,6 +143,30 @@ def test_main_builds_the_file_with_meta_from_the_options(tmp_path):
 def test_main_uses_the_json_name_and_no_end_date_by_default(tmp_path):
     meta = dict(query(run_main(tmp_path), "SELECT key, value FROM meta"))
     assert (meta["timetable_valid_until"], meta["source_pdfs"]) == ("", FIXTURE_JSON.name)
+
+
+def test_main_writes_the_start_date_of_each_line_from_the_json(tmp_path):
+    rows = query(run_main(tmp_path), "SELECT id, timetable_effective FROM lines")
+    assert dict(rows) == {
+        "central": "2024-10-05",
+        "harbour": "2026-05-01",
+        "trans_harbour": "2024-01-13",
+        "western": "2026-09-01",
+    }
+
+
+def write_sources(tmp_path, *dates):
+    sources = [{"railway": "CR", "line": "main", "valid_from": day} for day in dates]
+    path = tmp_path / "sources.json"
+    path.write_text(json.dumps({"sources": sources, "trains": []}), encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize(
+    "dates", [("2024-10-05", "2026-05-01"), ("2026-05-01", "2024-10-05")], ids=["first", "last"]
+)
+def test_line_with_two_pdf_dates_uses_the_older_date(tmp_path, dates):
+    assert load_start_dates(write_sources(tmp_path, *dates)) == {"central": "2024-10-05"}
 
 
 def build_from_lines_yaml(tmp_path, lines_text):
@@ -293,4 +316,4 @@ def test_unknown_railway_and_line_raises(tmp_path):
 
 def test_main_rejects_a_date_that_is_not_a_date(tmp_path):
     with pytest.raises(SystemExit):
-        main(["--json", str(FIXTURE_JSON), "--out", str(tmp_path), "--effective", "2026-13-01"])
+        main(["--json", str(FIXTURE_JSON), "--out", str(tmp_path), "--valid-until", "2026-13-01"])

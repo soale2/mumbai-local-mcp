@@ -35,6 +35,15 @@ def test_snapshot_has_the_holidays_in_the_yaml_file(snapshot):
     assert {tuple(row) for row in rows} == {(str(day["date"]), day["name"]) for day in holidays}
 
 
+def test_snapshot_has_the_start_date_of_each_railway_pdf(snapshot):
+    assert db.line_start_dates(snapshot) == {
+        "Central": "2024-10-05",
+        "Harbour": "2026-05-01",
+        "Trans-Harbour": "2024-01-13",
+        "Western": "2026-09-01",
+    }
+
+
 # A person can find each of these departures in the railway PDFs.
 @pytest.mark.parametrize(
     ("number", "from_id", "to_id", "departs"),

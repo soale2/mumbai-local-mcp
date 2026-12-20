@@ -59,7 +59,7 @@ def conn():
         conn.execute(
             "INSERT INTO stations VALUES (?, NULL, ?, 0, 0, ?)", (station_id, name, interchange)
         )
-    conn.executemany("INSERT INTO lines VALUES (?, ?)", _LINES)
+    conn.executemany("INSERT INTO lines (id, name) VALUES (?, ?)", _LINES)
     for line_id, aliases in _ALIASES.items():
         for alias in aliases:
             conn.execute(

@@ -113,10 +113,10 @@ uv run --group pipeline python -m pipeline.import_timetables --pdf-dir pipeline/
 
 Give `--cr-effective` or `--wr-effective` (format `YYYY-MM-DD`) only when your PDF is newer than the date in the converter.
 
-Build the SQLite database from the JSON file. This command replaces the database in the repo. For `--effective`, give the start date of the newest PDF.
+Build the SQLite database from the JSON file. This command replaces the database in the repo. The start date of each line comes from the JSON file.
 
 ```bash
-uv run python -m pipeline.build_db --json pipeline/out/timetable.json --out src/mumbai_local_mcp/data/snapshot.sqlite --effective YYYY-MM-DD
+uv run python -m pipeline.build_db --json pipeline/out/timetable.json --out src/mumbai_local_mcp/data/snapshot.sqlite
 ```
 
 Check the database.
@@ -147,7 +147,7 @@ Keep these limits in mind:
 
 - **Times are scheduled, not live.** The server does not know about delays, cancellations or mega blocks. Check the station boards or official notices before you travel.
 - **No platform numbers.**
-- **Some data can be old.** The Central main line timetable is from October 2024 and the Trans-Harbour timetable is from January 2024. The railway can change trains after these dates. The `timetable_effective` date in an answer is the start date of the newest PDF, not of each line.
+- **Some data can be old.** The Central main line timetable is from October 2024 and the Trans-Harbour timetable is from January 2024. The railway can change trains after these dates. Each answer gives the timetable start date of its lines in `timetable_effective`.
 - **Holidays use the Sunday timetable.** The holidays come from a Central Railway list. The server uses them for all lines. Some festival dates can change.
 
 The PDF converter is adapted from [rail-view](https://github.com/56steve/rail-view) (MIT license). Thank you for sharing it.

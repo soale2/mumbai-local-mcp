@@ -11,7 +11,7 @@ from typing import Any, Literal
 from mcp.server.mcpserver import MCPServer
 
 from mumbai_local_mcp import lines, routes, stations, trains
-from mumbai_local_mcp.db import meta, open_db
+from mumbai_local_mcp.db import line_start_dates, meta, open_db
 from mumbai_local_mcp.timeutil import IST, now_ist, parse_user_time
 
 NOTICE = "Times are scheduled, not live."
@@ -50,6 +50,8 @@ def next_trains(
     Use find_station when you are not sure of the name of a station.
     Use route when the trip needs a change of train.
     "line" names the line of each train. Two lines can connect the same two stations.
+    "timetable_effective" gives the start date of the official timetable of each line.
+    The railway can change trains after that date.
 
     Args:
         from_station: The station where the trip starts.
@@ -85,7 +87,7 @@ def next_trains(
             "to": destination.name,
             "trains": [asdict(option) for option in options],
         }
-        return _envelope(conn, body, warnings)
+        return _envelope(conn, body, warnings, {option.line for option in options})
 
 
 @mcp.tool()
@@ -118,7 +120,7 @@ def route(from_station: str, to_station: str) -> dict[str, Any]:
                 " Use next_trains to get the times."
             )
         body = {"from": origin.name, "to": destination.name, **asdict(plan)}
-        return _envelope(conn, body, warnings)
+        return _envelope(conn, body, warnings, {leg.line for leg in plan.legs})
 
 
 @mcp.tool()
@@ -139,7 +141,7 @@ def line_info(line: str) -> dict[str, Any]:
             info = lines.line_info(conn, lines.resolve_line(conn, line))
         except lines.LineNotFound as error:
             return _envelope(conn, _error_body(error))
-        return _envelope(conn, {"line": asdict(info)})
+        return _envelope(conn, {"line": asdict(info)}, line_names={info.name})
 
 
 def main() -> None:
@@ -156,12 +158,20 @@ def _connect() -> closing[sqlite3.Connection]:
 
 
 def _envelope(
-    conn: sqlite3.Connection, body: dict[str, Any], warnings: list[str] | None = None
+    conn: sqlite3.Connection,
+    body: dict[str, Any],
+    warnings: list[str] | None = None,
+    line_names: set[str] | None = None,
 ) -> dict[str, Any]:
-    info = meta(conn)
+    # An answer that names no line gives the start dates of all lines.
+    start_dates = {
+        name: day
+        for name, day in line_start_dates(conn).items()
+        if not line_names or name in line_names
+    }
     return {
-        "data_as_of": info["built_at"],
-        "timetable_effective": info["timetable_effective"],
+        "data_as_of": meta(conn)["built_at"],
+        "timetable_effective": start_dates,
         "notice": NOTICE,
         "warnings": warnings or [],
         **body,

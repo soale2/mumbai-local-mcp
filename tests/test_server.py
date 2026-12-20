@@ -35,9 +35,43 @@ def test_envelope_fields(call):
     response = call()
     assert response.keys() >= ENVELOPE_KEYS
     assert response["data_as_of"] == "2026-12-15"
-    assert response["timetable_effective"] == "2026-06-29"
     assert response["notice"] == "Times are scheduled, not live."
     assert isinstance(response["warnings"], list)
+
+
+ALL_START_DATES = {
+    "Central": "2024-10-05",
+    "Trans-Harbour": "2024-01-13",
+    "Harbour": "2026-05-01",
+    "Western": "2026-09-01",
+}
+
+
+@pytest.mark.parametrize(
+    ("call", "line_names"),
+    [
+        (lambda: server.next_trains("CSMT", "Kalyan", "18:00", "2026-12-21"), ["Central"]),
+        (lambda: server.route("Churchgate", "Thane"), ["Western", "Central"]),
+        (lambda: server.line_info("Harbour"), ["Harbour"]),
+    ],
+    ids=["next_trains", "route", "line_info"],
+)
+def test_answer_gives_the_start_date_of_each_line_in_it(call, line_names):
+    expected = {name: ALL_START_DATES[name] for name in line_names}
+    assert call()["timetable_effective"] == expected
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda: server.find_station("Thane"),
+        lambda: server.next_trains("CSMT", "CSMT"),
+        lambda: server.next_trains("Churchgate", "Thane", "18:00", "2026-12-21"),
+    ],
+    ids=["find_station", "error", "no_trains"],
+)
+def test_answer_without_a_line_gives_the_start_date_of_all_lines(call):
+    assert call()["timetable_effective"] == ALL_START_DATES
 
 
 def test_find_station_returns_matches():

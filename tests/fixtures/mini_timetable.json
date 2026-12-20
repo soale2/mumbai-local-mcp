@@ -1,6 +1,11 @@
 {
  "generated_at": "2026-12-17T00:00:00+00:00",
- "sources": [],
+ "sources": [
+  {"file": "cr-main-dn.pdf", "railway": "CR", "line": "main", "valid_from": "2024-10-05"},
+  {"file": "cr-harbour-dn.pdf", "railway": "CR", "line": "harbour", "valid_from": "2026-05-01"},
+  {"file": "cr-transharbour.pdf", "railway": "CR", "line": "transharbour", "valid_from": "2024-01-13"},
+  {"file": "wr-dn.pdf", "railway": "WR", "line": "western", "valid_from": "2026-09-01"}
+ ],
  "notes": [],
  "trains": [
   {

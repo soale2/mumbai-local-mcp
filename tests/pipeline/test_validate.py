@@ -130,10 +130,26 @@ def test_validate_flags_train_count_far_from_expected(db_path):
     assert any("train count" in problem for problem in validate(db_path, expected_trains=100))
 
 
-@pytest.mark.parametrize("key", ["timetable_effective", "built_at", "timetable_valid_until"])
+@pytest.mark.parametrize("key", ["built_at", "timetable_valid_until"])
 def test_validate_flags_meta_date_that_is_not_a_date(db_path, key):
     change(db_path, f"UPDATE meta SET value = '2027-13-01' WHERE key = '{key}'")
     assert any(key in problem for problem in validate(db_path))
+
+
+@pytest.mark.parametrize("value", ["NULL", "'2027-13-01'"], ids=["missing", "not_a_date"])
+def test_validate_flags_a_line_with_trains_and_no_start_date(db_path, value):
+    change(db_path, f"UPDATE lines SET timetable_effective = {value} WHERE id = 'central'")
+    problems = validate(db_path)
+    assert len(problems) == 1
+    assert "line central" in problems[0]
+
+
+def test_validate_accepts_no_start_date_for_a_line_without_trains(central_only_db_path):
+    change(
+        central_only_db_path,
+        "UPDATE lines SET timetable_effective = NULL WHERE id != 'central'",
+    )
+    assert validate(central_only_db_path) == []
 
 
 def test_validate_accepts_empty_valid_until(db_path):

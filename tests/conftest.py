@@ -6,15 +6,14 @@ import pytest
 
 from mumbai_local_mcp import db
 from pipeline.build_db import PIPELINE_DIR, build_db
-from pipeline.model import TrainRecord, load_railview_json
+from pipeline.model import TrainRecord, load_railview_json, load_start_dates
 
 FIXTURE_JSON = Path(__file__).parent / "fixtures" / "mini_timetable.json"
 FIXTURE_META = {
-    "timetable_effective": "2026-06-29",
     "timetable_valid_until": "",
     "built_at": "2026-12-15",
     "source_pdfs": "fixture",
-    "schema_version": "1",
+    "schema_version": "2",
 }
 
 
@@ -30,6 +29,7 @@ def build_fixture_db(
         lines_yaml=PIPELINE_DIR / "lines.yaml",
         aliases_yaml=PIPELINE_DIR / "aliases.yaml",
         holidays_yaml=PIPELINE_DIR / "holidays.yaml",
+        start_dates=load_start_dates(FIXTURE_JSON),
         meta={**FIXTURE_META, **(meta_overrides or {})},
     )
     return out

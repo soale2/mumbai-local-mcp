@@ -7,7 +7,7 @@ from mumbai_local_mcp import db
 
 
 def test_open_db_reads_meta(conn):
-    assert db.meta(conn)["timetable_effective"] == "2026-06-29"
+    assert db.meta(conn)["built_at"] == "2026-12-15"
 
 
 def test_open_db_is_read_only(conn):
@@ -18,7 +18,7 @@ def test_open_db_is_read_only(conn):
 def test_open_db_uses_env_path(fixture_db_path, monkeypatch):
     monkeypatch.setenv(db.DB_ENV_VAR, str(fixture_db_path))
     connection = db.open_db()
-    assert db.meta(connection)["schema_version"] == "1"
+    assert db.meta(connection)["schema_version"] == "2"
     connection.close()
 
 

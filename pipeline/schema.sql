@@ -12,7 +12,8 @@ CREATE TABLE station_aliases (
 );
 CREATE TABLE lines (
     id TEXT PRIMARY KEY,
-    name TEXT NOT NULL
+    name TEXT NOT NULL,
+    timetable_effective TEXT
 );
 CREATE TABLE line_stations (
     line_id TEXT NOT NULL REFERENCES lines (id),

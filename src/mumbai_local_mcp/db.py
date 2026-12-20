@@ -33,6 +33,14 @@ def meta(conn: sqlite3.Connection) -> dict[str, str]:
     return {row["key"]: row["value"] for row in conn.execute("SELECT key, value FROM meta")}
 
 
+def line_start_dates(conn: sqlite3.Connection) -> dict[str, str]:
+    """Return the start date of the official timetable of each line, by line name."""
+    rows = conn.execute(
+        "SELECT name, timetable_effective FROM lines WHERE timetable_effective IS NOT NULL"
+    )
+    return {row["name"]: row["timetable_effective"] for row in rows}
+
+
 def station_name(conn: sqlite3.Connection, station_id: str) -> str:
     """Return the name of a station."""
     return conn.execute("SELECT name FROM stations WHERE id = ?", (station_id,)).fetchone()["name"]
