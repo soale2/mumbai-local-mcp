@@ -1,0 +1,11 @@
+# Render blueprint for the hosted server. The free plan is enough.
+services:
+  - type: web
+    name: mumbai-local-mcp
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    healthCheckPath: /health
+    # Deploy a new commit only after the tests on GitHub pass.
+    autoDeployTrigger: checksPass

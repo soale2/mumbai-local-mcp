@@ -319,3 +319,11 @@ def test_mega_blocks_tool_does_not_say_all_is_clear_for_an_unchecked_date(block_
 def test_mega_blocks_tool_errors_are_messages(block_list, arguments):
     block_list("[]")
     assert server.mega_blocks(*arguments)["error"]
+
+
+def test_main_runs_http_on_the_port_from_the_environment(monkeypatch):
+    calls = []
+    monkeypatch.setattr("uvicorn.run", lambda app, **options: calls.append(options))
+    monkeypatch.setenv("PORT", "10000")
+    server.main(["--transport", "http", "--host", "0.0.0.0"])
+    assert calls == [{"host": "0.0.0.0", "port": 10000}]

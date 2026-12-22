@@ -1,6 +1,7 @@
 """Give the timetable tools to MCP clients."""
 
 import argparse
+import os
 import sqlite3
 from contextlib import closing
 from dataclasses import asdict
@@ -9,6 +10,8 @@ from datetime import datetime, time
 from typing import Any, Literal
 
 from mcp.server.mcpserver import MCPServer
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 from mumbai_local_mcp import blocks, lines, routes, stations, trains
 from mumbai_local_mcp.db import line_start_dates, meta, open_db
@@ -194,12 +197,33 @@ def mega_blocks(line: str | None = None, date: str | None = None) -> dict[str, A
         return _envelope(conn, body, [] if checked else [NOT_CHECKED])
 
 
-def main() -> None:
+@mcp.custom_route("/health", methods=["GET", "HEAD"])
+async def health(request: Request) -> JSONResponse:
+    """Tell a monitor that the server runs and that it can read the timetable."""
+    with _connect() as conn:
+        return JSONResponse({"status": "ok", "data_as_of": meta(conn)["built_at"]})
+
+
+def main(argv: list[str] | None = None) -> None:
     """Run the MCP server with the transport that the command line gives."""
     parser = argparse.ArgumentParser(prog="mumbai-local-mcp", description=__doc__)
-    parser.add_argument("--transport", choices=["stdio"], default="stdio")
-    args = parser.parse_args()
-    mcp.run(args.transport)
+    parser.add_argument("--transport", choices=["stdio", "http"], default="stdio")
+    parser.add_argument("--host", default="127.0.0.1", help="for http: the address to listen on")
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=int(os.environ.get("PORT", "8000")),
+        help="for http: the port (default: the PORT variable, or 8000)",
+    )
+    args = parser.parse_args(argv)
+    if args.transport == "stdio":
+        mcp.run("stdio")
+        return
+    import uvicorn
+
+    from mumbai_local_mcp import web
+
+    uvicorn.run(web.create_app(web.allowed_hosts(os.environ)), host=args.host, port=args.port)
 
 
 def _connect() -> closing[sqlite3.Connection]:
