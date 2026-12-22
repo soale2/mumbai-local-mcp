@@ -4,7 +4,7 @@ from contextlib import closing
 
 import pytest
 
-from mumbai_local_mcp import server
+from mumbai_local_mcp import blocks, server
 from mumbai_local_mcp.db import DB_ENV_VAR
 
 ENVELOPE_KEYS = {"data_as_of", "timetable_effective", "notice", "warnings"}
@@ -17,7 +17,13 @@ def fixture_db(monkeypatch, fixture_db_path):
 
 def test_server_lists_all_tools():
     tools = asyncio.run(server.mcp.list_tools())
-    assert {tool.name for tool in tools} == {"find_station", "next_trains", "route", "line_info"}
+    assert {tool.name for tool in tools} == {
+        "find_station",
+        "next_trains",
+        "route",
+        "line_info",
+        "mega_blocks",
+    }
 
 
 @pytest.mark.parametrize(
@@ -221,3 +227,95 @@ def test_line_info_tool_unknown_line_is_an_error_message_with_line_names():
     response = server.line_info("blue line")
     assert response["error"] == "No line matches 'blue line'."
     assert set(response["suggestions"]) == {"Central", "Harbour", "Trans-Harbour", "Western"}
+
+
+@pytest.fixture
+def block_list(monkeypatch, tmp_path):
+    """Return a function that gives the server a list with one block on 2026-12-21."""
+
+    def use(checked_dates):
+        path = tmp_path / "mega_blocks.yaml"
+        path.write_text(
+            f"checked_dates: {checked_dates}\n"
+            "blocks:\n"
+            "  - line: Central\n"
+            "    from: Matunga\n"
+            "    to: Mulund\n"
+            "    direction: down\n"
+            "    track: fast\n"
+            "    effect: diverted\n"
+            "    starts_at: 2026-12-21 5:00 am\n"
+            "    ends_at: 2026-12-21 6:00 am\n"
+            "    summary: Down fast trains use the slow track.\n"
+            "    source: https://example.com/notice\n",
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(blocks, "DEFAULT_PATH", path)
+
+    return use
+
+
+def test_next_trains_tool_marks_a_train_in_a_mega_block(block_list):
+    block_list("[2026-12-21]")
+    response = server.next_trains("CSMT", "Kalyan", "4 am", "2026-12-21", limit=1)
+    assert response["mega_blocks_checked"] is True
+    assert response["trains"][0]["mega_block"].startswith("Central line, Matunga to Mulund")
+    assert response["warnings"][0].startswith("Mega block: Central line")
+
+
+@pytest.mark.parametrize(
+    ("day", "warns"), [("2026-12-21", False), ("2026-12-26", True), ("2026-12-27", True)]
+)
+def test_unchecked_weekend_has_a_warning(block_list, day, warns):
+    block_list("[]")
+    response = server.next_trains("CSMT", "Kalyan", "7 pm", day, limit=1)
+    text = "Nobody checked the mega block notices for this date."
+    assert response["mega_blocks_checked"] is False
+    assert any(text in warning for warning in response["warnings"]) is warns
+
+
+def test_checked_is_false_when_a_train_in_the_answer_is_on_an_unchecked_date(block_list):
+    block_list("[2026-12-21]")
+    response = server.next_trains("CSMT", "Kalyan", "7 pm", "2026-12-21", limit=3)
+    assert response["mega_blocks_checked"] is False
+
+
+def test_mega_blocks_tool_lists_the_blocks_of_a_date(block_list):
+    block_list("[2026-12-21]")
+    response = server.mega_blocks(date="2026-12-21")
+    assert (response["date"], response["checked"]) == ("2026-12-21", True)
+    assert response["blocks"] == [
+        {
+            "line": "Central",
+            "from": "Matunga",
+            "to": "Mulund",
+            "direction": "down",
+            "track": "fast",
+            "effect": "diverted",
+            "starts": "21 December 5:00 am",
+            "ends": "21 December 6:00 am",
+            "cancelled_trains": [],
+            "summary": "Down fast trains use the slow track.",
+            "source": "https://example.com/notice",
+        }
+    ]
+    assert response["warnings"] == []
+
+
+@pytest.mark.parametrize(("line", "count"), [("main line", 1), ("WR", 0)])
+def test_mega_blocks_tool_line_filter(block_list, line, count):
+    block_list("[2026-12-21]")
+    assert len(server.mega_blocks(line, "2026-12-21")["blocks"]) == count
+
+
+def test_mega_blocks_tool_does_not_say_all_is_clear_for_an_unchecked_date(block_list):
+    block_list("[]")
+    response = server.mega_blocks(date="2026-12-24")
+    assert (response["checked"], response["blocks"]) == (False, [])
+    assert "Nobody checked the mega block notices" in response["warnings"][0]
+
+
+@pytest.mark.parametrize("arguments", [("blue line", None), (None, "tomorrow")])
+def test_mega_blocks_tool_errors_are_messages(block_list, arguments):
+    block_list("[]")
+    assert server.mega_blocks(*arguments)["error"]

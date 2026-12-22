@@ -10,11 +10,15 @@ from typing import Any, Literal
 
 from mcp.server.mcpserver import MCPServer
 
-from mumbai_local_mcp import lines, routes, stations, trains
+from mumbai_local_mcp import blocks, lines, routes, stations, trains
 from mumbai_local_mcp.db import line_start_dates, meta, open_db
-from mumbai_local_mcp.timeutil import IST, now_ist, parse_user_time
+from mumbai_local_mcp.timeutil import IST, is_weekend, now_ist, parse_user_time
 
 NOTICE = "Times are scheduled, not live."
+NOT_CHECKED = (
+    "Nobody checked the mega block notices for this date."
+    " Check the official railway notices before you travel."
+)
 SAME_STATION = "From and to are the same station."
 _MIN_LIMIT = 1
 _MAX_LIMIT = 20
@@ -52,6 +56,10 @@ def next_trains(
     "line" names the line of each train. Two lines can connect the same two stations.
     "timetable_effective" gives the start date of the official timetable of each line.
     The railway can change trains after that date.
+    "mega_block" describes a mega block that affects the train. The train can be late or can
+    skip stops. Trains that a mega block stops or cancels are not in the answer.
+    If "mega_blocks_checked" is false, nobody checked the notices for a date in the answer.
+    Then a mega block is possible. Do not say that there is none.
 
     Args:
         from_station: The station where the trip starts.
@@ -69,6 +77,7 @@ def next_trains(
             when = _departure_after(after_time, date)
         except (stations.StationNotFound, stations.AmbiguousStation, ValueError) as error:
             return _envelope(conn, _error_body(error))
+        notices = blocks.load_notices()
         options, warnings = trains.next_trains(
             conn,
             origin.id,
@@ -77,14 +86,19 @@ def next_trains(
             type=type,
             ac=ac,
             limit=min(max(limit, _MIN_LIMIT), _MAX_LIMIT),
+            blocks=blocks.place(conn, notices.blocks),
         )
+        days = {when.date(), *(Date.fromisoformat(o.service_date) for o in options)}
+        unchecked = days - notices.checked_dates
         warnings = [
             *_read_as_warnings({from_station: origin, to_station: destination}),
             *warnings,
+            *([NOT_CHECKED] if any(is_weekend(day) for day in unchecked) else []),
         ]
         body = {
             "from": origin.name,
             "to": destination.name,
+            "mega_blocks_checked": not unchecked,
             "trains": [asdict(option) for option in options],
         }
         return _envelope(conn, body, warnings, {option.line for option in options})
@@ -144,6 +158,42 @@ def line_info(line: str) -> dict[str, Any]:
         return _envelope(conn, {"line": asdict(info)}, line_names={info.name})
 
 
+@mcp.tool()
+def mega_blocks(line: str | None = None, date: str | None = None) -> dict[str, Any]:
+    """List the mega blocks on the Mumbai local lines on one date.
+
+    A mega block is planned track work. Most mega blocks are on Sundays.
+    People add the blocks by hand from the official railway notices.
+    If "checked" is false, nobody checked the notices for the date.
+    Then a mega block is possible. Do not say that there is none.
+    If "effect" is "diverted", trains run but can be late or can skip stops.
+    If "effect" is "suspended", no trains run between the two stations.
+
+    Args:
+        line: The name of the line, for example "Harbour". The default is all lines.
+        date: The date as YYYY-MM-DD. The default is today in India.
+    """
+    with _connect() as conn:
+        try:
+            line_id = lines.resolve_line(conn, line) if line else None
+            day = _parse_date(date) if date else now_ist().date()
+        except (lines.LineNotFound, ValueError) as error:
+            return _envelope(conn, _error_body(error))
+        notices = blocks.load_notices()
+        found = [
+            block
+            for block in blocks.on_date(blocks.place(conn, notices.blocks), day)
+            if line_id in (None, block.line_id)
+        ]
+        checked = day in notices.checked_dates
+        body = {
+            "date": day.isoformat(),
+            "checked": checked,
+            "blocks": [_block_body(block) for block in found],
+        }
+        return _envelope(conn, body, [] if checked else [NOT_CHECKED])
+
+
 def main() -> None:
     """Run the MCP server with the transport that the command line gives."""
     parser = argparse.ArgumentParser(prog="mumbai-local-mcp", description=__doc__)
@@ -175,6 +225,23 @@ def _envelope(
         "notice": NOTICE,
         "warnings": warnings or [],
         **body,
+    }
+
+
+def _block_body(placed: blocks.PlacedBlock) -> dict[str, Any]:
+    block = placed.block
+    return {
+        "line": placed.line_name,
+        "from": placed.from_name,
+        "to": placed.to_name,
+        "direction": block.direction,
+        "track": block.track,
+        "effect": block.effect,
+        "starts": blocks.moment_text(block.starts_at),
+        "ends": blocks.moment_text(block.ends_at),
+        "cancelled_trains": sorted(block.cancelled_trains),
+        "summary": block.summary,
+        "source": block.source,
     }
 
 

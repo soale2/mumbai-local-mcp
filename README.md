@@ -21,6 +21,7 @@ Ask your AI assistant about Mumbai local trains and get a clear answer. This sma
 - `next_trains` gives the next direct trains from one station to another, after a time you pick.
 - `route` plans a trip with changes. For example, Thane to Bandra with a change at Dadar. Then ask `next_trains` for each part of the trip.
 - `line_info` lists the stations on a line in order, by branch. It marks the interchanges. Loose names like "WR" or "harbour line" work.
+- `mega_blocks` lists the mega blocks on a date, with a link to each official notice.
 
 ## Quick start
 
@@ -131,6 +132,15 @@ The command prints `no problems found` when the data is good. A line that starts
 
 Restart your AI tool to use the new database. To use a database in a different folder, set the environment variable `MUMBAI_LOCAL_DB` to the path of the file.
 
+## Add a mega block
+
+The mega blocks are in [`mega_blocks.yaml`](src/mumbai_local_mcp/data/mega_blocks.yaml). The comments in the file show the format.
+
+1. Read the official notices of Central Railway and Western Railway.
+2. Add one entry for each block, with a link to the official notice.
+3. If you read the notices of both railways, add the date to `checked_dates`.
+4. Run `uv run pytest` and open a pull request.
+
 ## Example questions
 
 - "Next fast train from Thane to CSMT after 6 pm?"
@@ -139,6 +149,7 @@ Restart your AI tool to use the new database. To use a database in a different f
 - "How do I go from Thane to Bandra? Show me the trains for each part."
 - "List the stations on the harbour line in order."
 - "Which stations are interchanges on WR?"
+- "Is there a mega block on the harbour line this Sunday?"
 - "Which station do people mean when they say CST?"
 
 ## Data source and limits
@@ -147,7 +158,8 @@ All train times come from the official suburban timetable PDFs of **Central Rail
 
 Keep these limits in mind:
 
-- **Times are scheduled, not live.** The server does not know about delays, cancellations or mega blocks. Check the station boards or official notices before you travel.
+- **Times are scheduled, not live.** The server does not know about delays. Check the station boards or official notices before you travel.
+- **People add mega blocks by hand.** The list can be incomplete. Each answer tells you if a person checked the official notices for that date.
 - **No platform numbers.**
 - **Some data can be old.** The Central main line timetable is from October 2024 and the Trans-Harbour timetable is from January 2024. The railway can change trains after these dates. Each answer gives the timetable start date of its lines in `timetable_effective`.
 - **Holidays use the Sunday timetable.** The holidays come from a Central Railway list. The server uses them for all lines. Some festival dates can change.
@@ -156,7 +168,7 @@ The PDF converter is adapted from [rail-view](https://github.com/56steve/rail-vi
 
 ## Roadmap
 
-- Mega block and disruption information
+- A form to report a mega block
 - A hosted server that you add by URL
 - A PyPI package, so you can run `uvx mumbai-local-mcp`
 - Platform numbers

@@ -1,0 +1,24 @@
+# Mega blocks and cancelled trains, from the official railway notices.
+#
+# checked_dates: the dates for which a person read the notices of Central Railway and of
+# Western Railway. Add a date also when there is no block on it. For other dates, the
+# server says that nobody checked the notices.
+#
+# Example of a block:
+#
+#   - line: Central
+#     from: Matunga
+#     to: Mulund
+#     direction: down          # up, down or both
+#     track: fast              # fast, slow or both
+#     effect: diverted         # diverted: trains run, but can be late or skip stops
+#                              # suspended: no trains run between the two stations
+#     starts_at: 2026-12-20 11:05 am
+#     ends_at: 2026-12-20 3:55 pm
+#     cancelled_trains: ["95330"]   # optional, keep the quotes
+#     summary: Down fast trains use the slow track between Matunga and Mulund.
+#     source: https://...      # the official notice
+#
+# If a block is on two lines, or is on more than one night, add one entry for each.
+checked_dates: []
+blocks: []

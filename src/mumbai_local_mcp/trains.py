@@ -1,11 +1,13 @@
 """Find the next direct trains from one station to another station."""
 
 import sqlite3
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from itertools import pairwise
 from typing import Literal
 
+from mumbai_local_mcp.blocks import PlacedBlock, Stop
 from mumbai_local_mcp.db import line_paths, meta, station_name
 from mumbai_local_mcp.timeutil import (
     IST,
@@ -22,7 +24,8 @@ LinePaths = dict[tuple[str, str], list[str]]
 _STALE_AFTER_DAYS = 30
 
 _TRIP_QUERY = """
-SELECT t.number, t.line_id, l.name AS line, t.ac, t.non_ac_at_weekends, t.cars, t.days,
+SELECT dep.train_id, dep.seq AS from_seq, arr.seq AS to_seq,
+       t.number, t.line_id, l.name AS line, t.ac, t.non_ac_at_weekends, t.cars, t.days,
        t.ladies_special, origin.name AS origin, dest.name AS destination,
        dep.station_id AS from_id, dep.dep_min, dep.platform,
        arr.station_id AS to_id, COALESCE(arr.arr_min, arr.dep_min) AS arr_min,
@@ -67,6 +70,7 @@ class TrainOption:
     destination: str
     service_date: str
     platform: str | None
+    mega_block: str | None
 
 
 def next_trains(
@@ -78,17 +82,21 @@ def next_trains(
     type: Literal["any", "fast", "slow"] = "any",
     ac: Literal["any", "yes", "no"] = "any",
     limit: int = 5,
+    blocks: Sequence[PlacedBlock] = (),
 ) -> tuple[list[TrainOption], list[str]]:
     """Return the next direct trains after a time, in order of departure.
 
     Also return the warnings.
+
+    If a mega block affects a train before the rider gets off, mark the train.
+    If a mega block stops or cancels a train, leave the train out.
 
     A time without a time zone is a time in India.
     """
     when = _to_ist(when)
     holidays = _holidays(conn)
     paths = line_paths(conn)
-    trips: list[tuple[datetime, TrainOption]] = []
+    trips: list[tuple[datetime, sqlite3.Row, date, TrainOption]] = []
     for service_date, min_dep in _search_windows(when):
         kind_of_day = day_kind(service_date, holidays)
         for row in conn.execute(
@@ -98,13 +106,63 @@ def next_trains(
                 continue
             option = _train_option(row, service_date, paths)
             if _matches(option, type, ac):
-                trips.append((_departure_time(service_date, row["dep_min"]), option))
+                trips.append(
+                    (_departure_time(service_date, row["dep_min"]), row, service_date, option)
+                )
     trips.sort(key=lambda trip: trip[0])
-    options = [option for _, option in trips[:limit]]
-    warnings = _stale_warnings(meta(conn), when.date())
+    options, block_warnings = _apply_blocks(conn, trips, blocks, limit)
+    warnings = block_warnings + _stale_warnings(meta(conn), when.date())
     if not options:
         warnings = _change_hints(conn, from_id, to_id, paths) + warnings
     return options, warnings
+
+
+def _apply_blocks(
+    conn: sqlite3.Connection,
+    trips: list[tuple[datetime, sqlite3.Row, date, TrainOption]],
+    blocks: Sequence[PlacedBlock],
+    limit: int,
+) -> tuple[list[TrainOption], list[str]]:
+    options: list[TrainOption] = []
+    used: dict[str, None] = {}
+    removed = 0
+    for _, row, service_date, option in trips:
+        if len(options) == limit:
+            break
+        line_blocks = [block for block in blocks if block.line_id == row["line_id"]]
+        stops = _stops(conn, row["train_id"]) if line_blocks else []
+        ride = stops[row["from_seq"] - 1 : row["to_seq"]]
+        until_exit = stops[: row["to_seq"]]
+        affecting, stopping = [], []
+        for block in line_blocks:
+            suspended = block.block.effect == "suspended" and block.affects(ride, service_date)
+            if suspended or block.cancels(option.number, stops, service_date):
+                stopping.append(block)
+            elif block.affects(until_exit, service_date):
+                affecting.append(block)
+        used.update(dict.fromkeys(block.warning for block in stopping or affecting))
+        if stopping:
+            removed += 1
+            continue
+        option.mega_block = "; ".join(block.label for block in affecting) or None
+        options.append(option)
+    return options, [*used, *_removed_warning(removed)]
+
+
+def _stops(conn: sqlite3.Connection, train_id: int) -> list[Stop]:
+    rows = conn.execute(
+        "SELECT station_id, arr_min, dep_min FROM stop_times WHERE train_id = ? ORDER BY seq",
+        (train_id,),
+    )
+    return [(row["station_id"], row["arr_min"], row["dep_min"]) for row in rows]
+
+
+def _removed_warning(count: int) -> list[str]:
+    if count == 0:
+        return []
+    if count == 1:
+        return ["1 train is not in this answer because a mega block stops or cancels it."]
+    return [f"{count} trains are not in this answer because a mega block stops or cancels them."]
 
 
 def has_direct_train(conn: sqlite3.Connection, from_id: str, to_id: str) -> bool:
@@ -150,6 +208,7 @@ def _train_option(row: sqlite3.Row, service_date: date, paths: LinePaths) -> Tra
         destination=row["destination"],
         service_date=service_date.isoformat(),
         platform=row["platform"],
+        mega_block=None,
     )
 
 
